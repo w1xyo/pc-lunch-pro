@@ -1,0 +1,1319 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC lunch pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030a1a; --accent: #3b82f6; --accent-soft: #60a5fa; --accent-deep: #1d4ed8;
+    --text: #ffffff; --muted: #9bb7e0; --card-bg: #0b162c; --card-border: #233a63;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden;
+    transition: background 0.5s;
+  }
+  body.theme-blue   { --bg:#030a1a; --accent:#3b82f6; --accent-soft:#60a5fa; --accent-deep:#1d4ed8; --card-bg:#0b162c; --card-border:#233a63; }
+  body.theme-violet { --bg:#07030f; --accent:#8b5cf6; --accent-soft:#a78bfa; --accent-deep:#6d28d9; --card-bg:#160f2b; --card-border:#3d2d6b; }
+  body.theme-green  { --bg:#03140d; --accent:#22c55e; --accent-soft:#4ade80; --accent-deep:#15803d; --card-bg:#0a2117; --card-border:#1f523a; }
+  body.theme-light  { --bg:#f4f4f8; --accent:#2563eb; --accent-soft:#3b82f6; --accent-deep:#1e40af; --text:#1a1a2e; --muted:#4b5563; --card-bg:#ffffff; --card-border:#cbd5e1; }
+
+  .bg-glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 72% 32%, rgba(59,130,246,0.5) 0%, transparent 55%),
+                radial-gradient(circle at 18% 82%, rgba(59,130,246,0.3) 0%, transparent 50%),
+                var(--bg);
+  }
+
+  #intro {
+    position: relative; z-index: 2; min-height: 100vh; padding: 28px 4vw;
+    display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: auto 1fr auto; gap: 10px;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  #intro.hidden { opacity: 0; transform: scale(0.97); pointer-events: none; position: absolute; inset: 0; visibility: hidden; }
+
+  .title { grid-column: 1; grid-row: 1; font-size: clamp(34px, 6vw, 78px); font-weight: 900; letter-spacing: -1px; line-height: 1; text-shadow: 0 0 40px rgba(59,130,246,0.9); align-self: start; }
+
+  .gpu-wrap { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; position: relative; }
+  .gpu-glow {
+    position: absolute; width: 75vw; height: 75vw; max-width: 800px; max-height: 800px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.55) 0%, transparent 70%); filter: blur(60px);
+    animation: pulseGlow 3.5s ease-in-out infinite;
+  }
+  @keyframes pulseGlow { 0%,100%{transform:scale(1);opacity:.75} 50%{transform:scale(1.08);opacity:1} }
+
+  .gpu {
+    position: relative; width: min(900px, 92%); aspect-ratio: 16/6;
+    background: linear-gradient(135deg,#121b30,#0a1020 60%,#1b2a4a);
+    border-radius: 26px; border: 3px solid rgba(96,165,250,0.75);
+    box-shadow: 0 0 80px rgba(59,130,246,0.6), inset 0 0 50px rgba(59,130,246,0.18);
+    display: flex; align-items: center; justify-content: space-evenly;
+    transform: rotate(-8deg); animation: floatGPU 5s ease-in-out infinite; overflow: hidden;
+  }
+  @keyframes floatGPU { 0%,100%{transform:rotate(-8deg) translateY(0)} 50%{transform:rotate(-8deg) translateY(-18px)} }
+  .gpu::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(147,197,253,0.3) 50%, transparent 70%);
+    animation: shine 4s linear infinite;
+  }
+  @keyframes shine { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+  .fan {
+    width: 29%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle,#060b16 30%,#1a2946 100%);
+    border: 6px solid #34507d; display: flex; align-items: center; justify-content: center;
+    color: var(--accent-soft); font-size: clamp(14px, 1.8vw, 24px); font-weight: 900; letter-spacing: 2px;
+    box-shadow: 0 0 34px rgba(59,130,246,0.55); animation: spinFan 6s linear infinite;
+  }
+  @keyframes spinFan { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  .slogan {
+    grid-column: 1; grid-row: 3; font-size: clamp(26px, 4.2vw, 52px); font-weight: 900;
+    line-height: 1.08; text-shadow: 0 0 30px rgba(59,130,246,0.9);
+    align-self: center; margin-top: 12vh;
+  }
+  .slogan span { color: var(--accent-soft); }
+
+  .start-wrap { grid-column: 2; grid-row: 3; display: flex; align-items: end; justify-content: center; }
+  #startBtn {
+    padding: 26px 74px; font-size: clamp(24px, 3.6vw, 42px); font-weight: 900;
+    font-family: 'Montserrat', sans-serif; letter-spacing: 4px; color: #fff; border: none; border-radius: 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    box-shadow: 0 12px 50px rgba(59,130,246,0.8), inset 0 3px 8px rgba(255,255,255,0.4);
+    cursor: pointer; animation: nudge 2.2s ease-in-out infinite; transition: box-shadow 0.3s, filter 0.3s;
+  }
+  #startBtn:hover { filter: brightness(1.12); box-shadow: 0 14px 65px rgba(59,130,246,1); }
+  @keyframes nudge { 0%,100%{transform:translateX(0)} 50%{transform:translateX(16px)} }
+
+  .settings-btn {
+    position: fixed; top: 20px; right: 20px; z-index: 30; width: 50px; height: 50px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3); background: rgba(10,20,40,0.75); color: #fff; font-size: 22px;
+    cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.2s, background 0.2s;
+  }
+  .settings-btn:hover { transform: rotate(45deg); background: var(--accent); }
+  body.theme-light .settings-btn { background: rgba(255,255,255,0.9); color: #1a1a2e; border-color: #cbd5e1; }
+
+  .settings-panel {
+    position: fixed; top: 80px; right: 20px; z-index: 30; width: 250px;
+    background: rgba(10,20,40,0.95); border: 1px solid rgba(59,130,246,0.5);
+    border-radius: 16px; padding: 18px; display: none; backdrop-filter: blur(10px);
+  }
+  body.theme-light .settings-panel { background: rgba(255,255,255,0.97); color: #1a1a2e; border-color: #cbd5e1; }
+  .settings-panel.open { display: block; }
+  .settings-panel h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-soft); margin-bottom: 10px; }
+  .theme-list { display: flex; gap: 10px; margin-bottom: 16px; }
+  .theme-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+  .theme-dot:hover { transform: scale(1.12); }
+  .theme-dot.active { border-color: var(--text); }
+  .theme-dot.violet { background: #8b5cf6; }
+  .theme-dot.blue   { background: #3b82f6; }
+  .theme-dot.green  { background: #22c55e; }
+  .theme-dot.light  { background: #e5e7eb; }
+
+  .sound-toggle { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+  .switch { position: relative; width: 44px; height: 24px; background: #23334f; border-radius: 12px; cursor: pointer; transition: background 0.3s; }
+  .switch.on { background: var(--accent); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.3s; }
+  .switch.on::after { transform: translateX(20px); }
+
+  #hub { position: relative; z-index: 2; display: none; min-height: 100vh; padding: 60px 5vw 40px; }
+  #hub.visible { display: block; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  #closeHub {
+    position: fixed; top: 20px; left: 20px; z-index: 35; width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3); background: rgba(10,20,40,0.75); color: var(--text);
+    font-size: 20px; font-weight: bold; cursor: pointer; backdrop-filter: blur(8px);
+    transition: background 0.2s, transform 0.2s;
+  }
+  #closeHub:hover { background: #ef4444; color: #fff; transform: scale(1.08); }
+
+  .hub-title { text-align: center; font-size: clamp(26px, 4.4vw, 48px); font-weight: 900; margin-bottom: 30px; color: var(--accent-soft); text-shadow: 0 0 24px rgba(59,130,246,0.6); }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  .tile {
+    position: relative; background: var(--card-bg); border: 2px solid var(--card-border);
+    border-radius: 24px; padding: 42px 24px; text-align: center; cursor: pointer; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s;
+  }
+  .tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, var(--accent), var(--accent-soft)); opacity: 0; transition: opacity 0.35s ease; z-index: 0; }
+  .tile:hover::before { opacity: 0.28; }
+  .tile:hover { transform: translateY(-6px); box-shadow: 0 0 34px rgba(59,130,246,0.55); border-color: var(--accent-soft); }
+  .tile .icon, .tile .tlabel { position: relative; z-index: 1; }
+  .tile .icon { font-size: 58px; margin-bottom: 14px; }
+  .tile .tlabel { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; }
+
+  #workspace { display: none; max-width: 980px; margin: 0 auto; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 24px; }
+  #workspace.visible { display: block; animation: fadeIn 0.35s ease; }
+  .ws-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 14px; }
+  .ws-header h2 { font-size: 22px; color: var(--accent-soft); }
+  .back-btn { padding: 8px 16px; border-radius: 10px; border: 1px solid var(--card-border); background: transparent; color: var(--text); cursor: pointer; font-weight: 700; }
+  .back-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  label { display: block; margin-top: 14px; font-weight: 700; font-size: 14px; }
+  select, input[type="number"] { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text); font-size: 14px; }
+
+  .primary-btn { margin-top: 18px; width: 100%; padding: 13px; background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .primary-btn:hover { filter: brightness(1.1); }
+
+  .grid-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-top: 14px; }
+  .comp-square { position: relative; padding: 16px 10px; border-radius: 14px; border: 2px solid var(--card-border); background: var(--bg); text-align: center; cursor: pointer; user-select: none; transition: all 0.25s ease; }
+  .comp-square:hover { border-color: var(--accent-soft); }
+  .comp-square.selected { border-color: var(--accent); background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(29,78,216,0.25)); box-shadow: 0 0 16px rgba(59,130,246,0.4); }
+  .comp-square .checkmark { position: absolute; top: 8px; right: 10px; font-size: 16px; opacity: 0; transition: opacity 0.2s; }
+  .comp-square.selected .checkmark { opacity: 1; }
+  .comp-square .sicon { font-size: 26px; margin-bottom: 6px; }
+  .comp-square .sname { font-size: 13px; font-weight: 700; }
+
+  .comp-inputs { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .comp-input-box { background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; }
+  .comp-input-box h4 { font-size: 13px; color: var(--accent-soft); margin-bottom: 6px; }
+
+  .result-box { margin-top: 20px; padding: 16px; border-radius: 12px; display: none; }
+  .result-box.ok { display: block; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; }
+  .result-box.warn { display: block; background: rgba(240,192,64,0.15); border: 1px solid #f0c040; }
+  .result-box.err { display: block; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; }
+  .result-box h3 { margin-bottom: 8px; font-size: 18px; }
+  .result-box ul { padding-left: 20px; font-size: 14px; line-height: 1.6; }
+
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+  .compare-card { background: var(--bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; }
+  .compare-card h3 { color: var(--accent-soft); margin-bottom: 10px; font-size: 16px; }
+  .stat-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .verdict { margin-top: 16px; padding: 14px; border-radius: 12px; background: rgba(59,130,246,0.15); border: 1px solid var(--accent); font-size: 14px; line-height: 1.6; }
+
+  .btn-small { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text); cursor: pointer; font-weight: 700; font-size: 13px; margin-top: 12px; }
+  .btn-small:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  .gpu-card { background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; margin-top: 12px; font-size: 13px; }
+  .gpu-card h4 { color: var(--accent-soft); margin-bottom: 6px; font-size: 15px; }
+
+  .term-list, .myth-list { display: grid; gap: 10px; }
+  .term, .myth { background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; }
+  .term b, .myth b { color: var(--accent-soft); display: block; margin-bottom: 4px; }
+
+  @media (max-width: 760px) {
+    #intro { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; text-align: center; padding: 24px 5vw; }
+    .title, .gpu-wrap, .slogan, .start-wrap { grid-column: 1; grid-row: auto; }
+    .gpu-wrap { order: 2; }
+    .slogan { order: 3; align-self: center; margin-top: 10px; }
+    .start-wrap { order: 4; justify-content: center; margin-top: 16px; }
+    #startBtn { padding: 20px 46px; }
+    .tiles { grid-template-columns: 1fr; }
+    .tile { padding: 34px 18px; }
+    .tile .icon { font-size: 46px; }
+    .tile .tlabel { font-size: 19px; }
+  }
+</style>
+</head>
+<body class="theme-blue">
+
+<div class="bg-glow"></div>
+
+<button class="settings-btn" onclick="toggleSettings()" title="Настройки">⚙️</button>
+<div class="settings-panel" id="settingsPanel">
+  <h4>Тема</h4>
+  <div class="theme-list">
+    <div class="theme-dot violet" data-theme="violet" onclick="setTheme('violet')"></div>
+    <div class="theme-dot blue active" data-theme="blue" onclick="setTheme('blue')"></div>
+    <div class="theme-dot green" data-theme="green" onclick="setTheme('green')"></div>
+    <div class="theme-dot light" data-theme="light" onclick="setTheme('light')"></div>
+  </div>
+  <h4>Звуки</h4>
+  <div class="sound-toggle">
+    <span>Включены</span>
+    <div class="switch on" id="soundSwitch" onclick="toggleSound()"></div>
+  </div>
+</div>
+
+<div id="intro">
+  <div class="title">PC lunch pro</div>
+  <div class="gpu-wrap">
+    <div class="gpu-glow"></div>
+    <div class="gpu">
+      <div class="fan">PALIT</div>
+      <div class="fan">PALIT</div>
+      <div class="fan">PALIT</div>
+    </div>
+  </div>
+  <div class="slogan">«Всё о железе —<br><span>просто и понятно</span>»</div>
+  <div class="start-wrap">
+    <button id="startBtn" onclick="startApp()">НАЧАТЬ</button>
+  </div>
+</div>
+
+<button id="closeHub" onclick="closeHub()" title="Назад на главный экран" style="display:none;">✕</button>
+
+<div id="hub">
+  <div class="hub-title">Исследуйте мир компьютера</div>
+  <div class="tiles" id="hubTiles">
+    <div class="tile" onclick="openSection('compat')"><div class="icon">🧩</div><div class="tlabel">Совместимость</div></div>
+    <div class="tile" onclick="openSection('gpuPick')"><div class="icon">🎯</div><div class="tlabel">Подбор видеокарты</div></div>
+    <div class="tile" onclick="openSection('gpuCompare')"><div class="icon">🎮</div><div class="tlabel">Сравнение видеокарт</div></div>
+    <div class="tile" onclick="openSection('cpuPick')"><div class="icon">⚡</div><div class="tlabel">Подбор процессора</div></div>
+    <div class="tile" onclick="openSection('cpuCompare')"><div class="icon">🧠</div><div class="tlabel">Сравнение процессоров</div></div>
+    <div class="tile" onclick="openSection('psu')"><div class="icon">🔌</div><div class="tlabel">Блок питания</div></div>
+    <div class="tile" onclick="openSection('monitors')"><div class="icon">🖥️</div><div class="tlabel">Мониторы</div></div>
+    <div class="tile" onclick="openSection('monPick')"><div class="icon">📺</div><div class="tlabel">Подбор монитора</div></div>
+    <div class="tile" onclick="openSection('storage')"><div class="icon">💾</div><div class="tlabel">SSD / HDD</div></div>
+    <div class="tile" onclick="openSection('fpsCalc')"><div class="icon">📊</div><div class="tlabel">Калькулятор FPS</div></div>
+    <div class="tile" onclick="openSection('upgrade')"><div class="icon">🔧</div><div class="tlabel">Что апгрейдить?</div></div>
+    <div class="tile" onclick="openSection('buildPc')"><div class="icon">🛠️</div><div class="tlabel">Собрать ПК</div></div>
+    <div class="tile" onclick="openSection('dictionary')"><div class="icon">📖</div><div class="tlabel">Словарь компьютерщика</div></div>
+    <div class="tile" onclick="openSection('myths')"><div class="icon">💡</div><div class="tlabel">Мифы о ПК</div></div>
+  </div>
+
+  <div id="workspace">
+    <div class="ws-header">
+      <h2 id="wsTitle">Раздел</h2>
+      <button class="back-btn" onclick="backToHub()">← Назад</button>
+    </div>
+    <div id="wsContent"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ================== ЗВУКИ ===================================
+// ============================================================
+let audioCtx = null, ambientOsc = null, ambientGain = null;
+let soundEnabled = localStorage.getItem("pcSound") !== "false";
+
+function initAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function startAmbient() {
+  if (!soundEnabled || !audioCtx || ambientOsc) return;
+  ambientGain = audioCtx.createGain(); ambientGain.gain.value = 0.03; ambientGain.connect(audioCtx.destination);
+  ambientOsc = audioCtx.createOscillator(); ambientOsc.type = "sine"; ambientOsc.frequency.value = 110;
+  ambientOsc.connect(ambientGain); ambientOsc.start();
+  const osc2 = audioCtx.createOscillator(); osc2.type = "sine"; osc2.frequency.value = 164.81;
+  const g2 = audioCtx.createGain(); g2.gain.value = 0.5; osc2.connect(g2); g2.connect(ambientGain); osc2.start();
+}
+function stopAmbient() { if (ambientOsc) { try { ambientOsc.stop(); } catch(e) {} ambientOsc = null; } }
+function beep(freq, dur, type="sine", vol=0.08) {
+  if (!soundEnabled || !audioCtx) return;
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + dur);
+}
+const sfx = {
+  hover: () => beep(880, 0.06, "sine", 0.04),
+  click: () => beep(520, 0.09, "triangle", 0.08),
+  success: () => { beep(523.25, 0.12, "sine", 0.09); setTimeout(()=>beep(659.25,0.16,"sine",0.09),90); },
+  error: () => beep(180, 0.2, "sawtooth", 0.07)
+};
+
+// ============================================================
+// ================== ДАННЫЕ ==================================
+// ============================================================
+const cpus = [
+  { id:"i5-2500K", brand:"Intel", socket:"LGA1155", gen:"2", ddr:["DDR3"], score:220, price:3000 },
+  { id:"i7-2600K", brand:"Intel", socket:"LGA1155", gen:"2", ddr:["DDR3"], score:260, price:4000 },
+  { id:"i5-3570K", brand:"Intel", socket:"LGA1155", gen:"3", ddr:["DDR3"], score:280, price:4500 },
+  { id:"i7-3770K", brand:"Intel", socket:"LGA1155", gen:"3", ddr:["DDR3"], score:330, price:6000 },
+  { id:"i5-4460", brand:"Intel", socket:"LGA1150", gen:"4", ddr:["DDR3"], score:300, price:5000 },
+  { id:"i7-4790K", brand:"Intel", socket:"LGA1150", gen:"4", ddr:["DDR3"], score:400, price:9000 },
+  { id:"i5-6500", brand:"Intel", socket:"LGA1151", gen:"6", ddr:["DDR4"], score:350, price:8000 },
+  { id:"i7-6700K", brand:"Intel", socket:"LGA1151", gen:"6", ddr:["DDR4"], score:450, price:14000 },
+  { id:"i5-7500", brand:"Intel", socket:"LGA1151", gen:"7", ddr:["DDR4"], score:380, price:10000 },
+  { id:"i7-7700K", brand:"Intel", socket:"LGA1151", gen:"7", ddr:["DDR4"], score:480, price:16000 },
+  { id:"i3-8100", brand:"Intel", socket:"LGA1151", gen:"8", ddr:["DDR4"], score:320, price:7000 },
+  { id:"i5-8400", brand:"Intel", socket:"LGA1151", gen:"8", ddr:["DDR4"], score:420, price:12000 },
+  { id:"i5-9400F", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:450, price:13000 },
+  { id:"i7-9700K", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:600, price:24000 },
+  { id:"i9-9900K", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:680, price:35000 },
+  { id:"i3-10100F", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:380, price:8000 },
+  { id:"i5-10400F", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:460, price:11000 },
+  { id:"i5-11400F", brand:"Intel", socket:"LGA1200", gen:"11", ddr:["DDR4"], score:520, price:14000 },
+  { id:"i7-10700K", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:650, price:26000 },
+  { id:"i9-11900K", brand:"Intel", socket:"LGA1200", gen:"11", ddr:["DDR4"], score:720, price:38000 },
+  { id:"i3-12100F", brand:"Intel", socket:"LGA1700", gen:"12", ddr:["DDR4","DDR5"], score:480, price:9000 },
+  { id:"i5-12400F", brand:"Intel", socket:"LGA1700", gen:"12", ddr:["DDR4","DDR5"], score:520, price:14000 },
+  { id:"i5-13400F", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:600, price:19000 },
+  { id:"i5-13600K", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:700, price:28000 },
+  { id:"i7-13700K", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:780, price:34000 },
+  { id:"i7-14700K", brand:"Intel", socket:"LGA1700", gen:"14", ddr:["DDR4","DDR5"], score:860, price:45000 },
+  { id:"i9-14900K", brand:"Intel", socket:"LGA1700", gen:"14", ddr:["DDR4","DDR5"], score:920, price:60000 },
+  { id:"Ryzen 5 1600", brand:"AMD", socket:"AM4", gen:"1000", ddr:["DDR4"], score:360, price:7000 },
+  { id:"Ryzen 7 1700", brand:"AMD", socket:"AM4", gen:"1000", ddr:["DDR4"], score:420, price:10000 },
+  { id:"Ryzen 5 2600", brand:"AMD", socket:"AM4", gen:"2000", ddr:["DDR4"], score:400, price:8000 },
+  { id:"Ryzen 7 2700X", brand:"AMD", socket:"AM4", gen:"2000", ddr:["DDR4"], score:500, price:13000 },
+  { id:"Ryzen 5 3600", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:460, price:10000 },
+  { id:"Ryzen 5 3600X", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:480, price:12000 },
+  { id:"Ryzen 7 3700X", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:550, price:16000 },
+  { id:"Ryzen 5 5500", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:500, price:11000 },
+  { id:"Ryzen 5 5600", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:540, price:14000 },
+  { id:"Ryzen 5 5600X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:560, price:16000 },
+  { id:"Ryzen 7 5700X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:620, price:20000 },
+  { id:"Ryzen 7 5700X3D", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:720, price:26000 },
+  { id:"Ryzen 7 5800X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:650, price:22000 },
+  { id:"Ryzen 7 5800X3D", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:800, price:35000 },
+  { id:"Ryzen 9 5900X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:780, price:30000 },
+  { id:"Ryzen 9 5950X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:850, price:42000 },
+  { id:"Ryzen 5 7500F", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:620, price:18000 },
+  { id:"Ryzen 5 7600", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:640, price:21000 },
+  { id:"Ryzen 5 7600X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:670, price:23000 },
+  { id:"Ryzen 7 7700", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:720, price:28000 },
+  { id:"Ryzen 7 7700X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:750, price:31000 },
+  { id:"Ryzen 7 7800X3D", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:900, price:45000 },
+  { id:"Ryzen 7 9700X", brand:"AMD", socket:"AM5", gen:"9000", ddr:["DDR5"], score:840, price:40000 },
+  { id:"Ryzen 9 7900X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:860, price:38000 },
+  { id:"Ryzen 9 7950X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:940, price:52000 },
+  { id:"Ryzen 9 9950X", brand:"AMD", socket:"AM5", gen:"9000", ddr:["DDR5"], score:1000, price:65000 },
+  { id:"Xeon E3-1230 v3", brand:"Intel", socket:"LGA1150", gen:"Xeon", ddr:["DDR3"], score:350, price:6000 },
+  { id:"Xeon E3-1230 v5", brand:"Intel", socket:"LGA1151", gen:"Xeon", ddr:["DDR4"], score:420, price:9000 },
+  { id:"Xeon E5-2620 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:430, price:7000 },
+  { id:"Xeon E5-2670 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:550, price:10000 },
+  { id:"Xeon E5-2680 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:620, price:14000 },
+  { id:"Xeon E5-2690 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:680, price:18000 },
+  { id:"Xeon E5-1650 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:560, price:12000 },
+  { id:"Xeon E5-2667 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:600, price:13000 }
+];
+
+const motherboards = [
+  { id:"ASUS B85M-G", socket:"LGA1150", chipset:"B85", ddr:"DDR3", maxSpeed:1600, slots:4, maxGb:32, form:"mATX" },
+  { id:"MSI Z97 PC Mate", socket:"LGA1150", chipset:"Z97", ddr:"DDR3", maxSpeed:2400, slots:4, maxGb:32, form:"ATX" },
+  { id:"ASUS H110M-K", socket:"LGA1151", chipset:"H110", ddr:"DDR4", maxSpeed:2133, slots:2, maxGb:32, form:"mATX" },
+  { id:"MSI B150M PRO", socket:"LGA1151", chipset:"B150", ddr:"DDR4", maxSpeed:2133, slots:4, maxGb:64, form:"mATX" },
+  { id:"Gigabyte Z270X Ultra", socket:"LGA1151", chipset:"Z270", ddr:"DDR4", maxSpeed:3600, slots:4, maxGb:64, form:"ATX" },
+  { id:"Gigabyte B660M DS3H", socket:"LGA1700", chipset:"B660", ddr:"DDR4", maxSpeed:3200, slots:4, maxGb:128, form:"mATX" },
+  { id:"MSI PRO B760-P", socket:"LGA1700", chipset:"B760", ddr:"DDR5", maxSpeed:5600, slots:4, maxGb:128, form:"ATX" },
+  { id:"ASUS TUF Z790-Plus", socket:"LGA1700", chipset:"Z790", ddr:"DDR5", maxSpeed:7200, slots:4, maxGb:192, form:"ATX" },
+  { id:"MSI B450 Tomahawk", socket:"AM4", chipset:"B450", ddr:"DDR4", maxSpeed:3466, slots:4, maxGb:128, form:"ATX" },
+  { id:"MSI B550 Tomahawk", socket:"AM4", chipset:"B550", ddr:"DDR4", maxSpeed:3600, slots:4, maxGb:128, form:"ATX" },
+  { id:"Gigabyte X570 AORUS", socket:"AM4", chipset:"X570", ddr:"DDR4", maxSpeed:4400, slots:4, maxGb:128, form:"ATX" },
+  { id:"ASUS ROG B650E-F", socket:"AM5", chipset:"B650E", ddr:"DDR5", maxSpeed:6400, slots:4, maxGb:128, form:"ATX" },
+  { id:"Gigabyte X670 AORUS", socket:"AM5", chipset:"X670", ddr:"DDR5", maxSpeed:8000, slots:4, maxGb:192, form:"ATX" },
+  { id:"Huananzhi X99-F8", socket:"LGA2011-3", chipset:"X99", ddr:"DDR4", maxSpeed:3200, slots:4, maxGb:128, form:"ATX" },
+  { id:"ASUS X99-A", socket:"LGA2011-3", chipset:"X99", ddr:"DDR4", maxSpeed:3200, slots:8, maxGb:128, form:"ATX" }
+];
+
+const rams = [
+  { id:"Kingston 8GB DDR3-1600", ddr:"DDR3", speed:1600, capacity:8, modules:1 },
+  { id:"Corsair 16GB DDR3-1866", ddr:"DDR3", speed:1866, capacity:16, modules:2 },
+  { id:"Patriot 8GB DDR4-2666", ddr:"DDR4", speed:2666, capacity:8, modules:1 },
+  { id:"Kingston Fury 16GB DDR4-3200", ddr:"DDR4", speed:3200, capacity:16, modules:2 },
+  { id:"Corsair Vengeance 32GB DDR4-3600", ddr:"DDR4", speed:3600, capacity:32, modules:2 },
+  { id:"G.Skill 64GB DDR4-3600", ddr:"DDR4", speed:3600, capacity:64, modules:2 },
+  { id:"Kingston Fury 16GB DDR5-5600", ddr:"DDR5", speed:5600, capacity:16, modules:2 },
+  { id:"G.Skill Trident 32GB DDR5-6000", ddr:"DDR5", speed:6000, capacity:32, modules:2 },
+  { id:"Corsair Dominator 64GB DDR5-6400", ddr:"DDR5", speed:6400, capacity:64, modules:2 },
+  { id:"Corsair 96GB DDR5-6000", ddr:"DDR5", speed:6000, capacity:96, modules:2 }
+];
+
+const gpus = [
+  { name:"GT 1030", price:6000, priceUsed:4000, score:100, vram:2, tdp:30, length:150, year:2017, series:"GT", connector:"без доп. питания" },
+  { name:"GT 730", price:4000, priceUsed:2500, score:50, vram:2, tdp:25, length:145, year:2014, series:"GT", connector:"без доп. питания" },
+  { name:"GTX 970", price:11000, priceUsed:7500, score:330, vram:4, tdp:145, length:240, year:2014, series:"GTX", connector:"8-pin" },
+  { name:"GTX 980", price:14000, priceUsed:9000, score:380, vram:4, tdp:165, length:250, year:2014, series:"GTX", connector:"8-pin" },
+  { name:"GTX 980 Ti", price:18000, priceUsed:12000, score:430, vram:6, tdp:250, length:270, year:2015, series:"GTX", connector:"8-pin + 6-pin" },
+  { name:"GTX 1050 Ti", price:9000, priceUsed:6500, score:180, vram:4, tdp:75, length:200, year:2016, series:"GTX", connector:"6-pin" },
+  { name:"GTX 1060 6GB", price:12000, priceUsed:8500, score:250, vram:6, tdp:120, length:220, year:2016, series:"GTX", connector:"6-pin" },
+  { name:"GTX 1650", price:13000, priceUsed:9500, score:220, vram:4, tdp:75, length:200, year:2019, series:"GTX", connector:"6-pin" },
+  { name:"GTX 1660 Super", price:18000, priceUsed:13000, score:300, vram:6, tdp:125, length:230, year:2019, series:"GTX", connector:"8-pin" },
+  { name:"GTX 1070 Ti", price:20000, priceUsed:15000, score:350, vram:8, tdp:180, length:250, year:2017, series:"GTX", connector:"8-pin" },
+  { name:"GTX 1080 Ti", price:28000, priceUsed:22000, score:450, vram:11, tdp:250, length:270, year:2017, series:"GTX", connector:"8-pin + 6-pin" },
+  { name:"RTX 2060", price:22000, priceUsed:16000, score:380, vram:6, tdp:160, length:240, year:2019, series:"RTX", connector:"8-pin" },
+  { name:"RTX 2070", price:28000, priceUsed:20000, score:430, vram:8, tdp:185, length:250, year:2018, series:"RTX", connector:"8-pin" },
+  { name:"RTX 2080", price:36000, priceUsed:26000, score:500, vram:8, tdp:215, length:270, year:2018, series:"RTX", connector:"8-pin + 8-pin" },
+  { name:"RTX 2080 Ti", price:48000, priceUsed:34000, score:580, vram:11, tdp:250, length:280, year:2018, series:"RTX", connector:"8-pin + 8-pin" },
+  { name:"RTX 3050", price:20000, priceUsed:15000, score:300, vram:8, tdp:130, length:230, year:2022, series:"RTX", connector:"8-pin" },
+  { name:"RTX 3060 12GB", price:28000, priceUsed:21000, score:420, vram:12, tdp:170, length:250, year:2021, series:"RTX", connector:"8-pin" },
+  { name:"RTX 3060 Ti", price:34000, priceUsed:26000, score:480, vram:8, tdp:200, length:260, year:2020, series:"RTX", connector:"8-pin" },
+  { name:"RTX 3070", price:38000, priceUsed:28000, score:520, vram:8, tdp:220, length:270, year:2020, series:"RTX", connector:"8-pin" },
+  { name:"RTX 3080", price:55000, priceUsed:42000, score:620, vram:10, tdp:320, length:290, year:2020, series:"RTX", connector:"8-pin + 8-pin" },
+  { name:"RTX 4060", price:30000, priceUsed:25000, score:500, vram:8, tdp:115, length:240, year:2023, series:"RTX", connector:"8-pin" },
+  { name:"RTX 4060 Ti 8GB", price:40000, priceUsed:32000, score:560, vram:8, tdp:160, length:250, year:2023, series:"RTX", connector:"8-pin" },
+  { name:"RTX 4060 Ti 16GB", price:48000, priceUsed:39000, score:570, vram:16, tdp:165, length:250, year:2023, series:"RTX", connector:"8-pin" },
+  { name:"RTX 4070", price:55000, priceUsed:45000, score:650, vram:12, tdp:200, length:270, year:2023, series:"RTX", connector:"8-pin / 12VHPWR" },
+  { name:"RTX 4070 Super", price:68000, priceUsed:55000, score:700, vram:12, tdp:220, length:280, year:2024, series:"RTX", connector:"12VHPWR (16-pin)" },
+  { name:"RTX 4080", price:110000, priceUsed:90000, score:850, vram:16, tdp:320, length:300, year:2022, series:"RTX", connector:"12VHPWR (16-pin)" },
+  { name:"RTX 4090", price:180000, priceUsed:150000, score:980, vram:24, tdp:450, length:310, year:2022, series:"RTX", connector:"12VHPWR (16-pin)" },
+  { name:"RTX 5060", price:35000, priceUsed:31000, score:550, vram:8, tdp:145, length:250, year:2025, series:"RTX", connector:"8-pin" },
+  { name:"RTX 5070", price:60000, priceUsed:53000, score:700, vram:12, tdp:250, length:280, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)" },
+  { name:"RTX 5080", price:120000, priceUsed:105000, score:880, vram:16, tdp:360, length:310, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)" },
+  { name:"RTX 5090", price:250000, priceUsed:220000, score:1000, vram:32, tdp:575, length:320, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)" },
+  { name:"RX 580 8GB", price:12000, priceUsed:8000, score:250, vram:8, tdp:185, length:240, year:2017, series:"RX", connector:"8-pin" },
+  { name:"RX 5500 XT", price:15000, priceUsed:11000, score:280, vram:8, tdp:130, length:230, year:2019, series:"RX", connector:"8-pin" },
+  { name:"RX 5700 XT", price:24000, priceUsed:17000, score:420, vram:8, tdp:225, length:270, year:2019, series:"RX", connector:"8-pin + 6-pin" },
+  { name:"RX 6600", price:22000, priceUsed:17000, score:420, vram:8, tdp:132, length:240, year:2021, series:"RX", connector:"8-pin" },
+  { name:"RX 6600 XT", price:26000, priceUsed:20000, score:460, vram:8, tdp:160, length:250, year:2021, series:"RX", connector:"8-pin" },
+  { name:"RX 6700 XT", price:32000, priceUsed:25000, score:520, vram:12, tdp:230, length:270, year:2021, series:"RX", connector:"8-pin + 6-pin" },
+  { name:"RX 6800 XT", price:55000, priceUsed:42000, score:640, vram:16, tdp:300, length:290, year:2020, series:"RX", connector:"8-pin + 8-pin" },
+  { name:"RX 6950 XT", price:75000, priceUsed:58000, score:700, vram:16, tdp:335, length:300, year:2022, series:"RX", connector:"8-pin + 8-pin" },
+  { name:"RX 7600", price:28000, priceUsed:24000, score:480, vram:8, tdp:165, length:250, year:2023, series:"RX", connector:"8-pin" },
+  { name:"RX 7700 XT", price:42000, priceUsed:36000, score:600, vram:12, tdp:245, length:280, year:2023, series:"RX", connector:"8-pin + 8-pin" },
+  { name:"RX 7800 XT", price:55000, priceUsed:47000, score:680, vram:16, tdp:263, length:290, year:2023, series:"RX", connector:"8-pin + 8-pin" },
+  { name:"RX 7900 XTX", price:110000, priceUsed:95000, score:900, vram:24, tdp:355, length:310, year:2022, series:"RX", connector:"8-pin + 8-pin" },
+  { name:"RX 9060 XT", price:38000, priceUsed:34000, score:550, vram:12, tdp:160, length:260, year:2025, series:"RX", connector:"8-pin" },
+  { name:"Intel Arc A750", price:28000, priceUsed:23000, score:450, vram:8, tdp:225, length:270, year:2022, series:"INTEL", connector:"8-pin + 6-pin" },
+  { name:"Intel Arc B580", price:38000, priceUsed:34000, score:520, vram:12, tdp:190, length:270, year:2024, series:"INTEL", connector:"8-pin" }
+];
+
+const monitors = [
+  { name:"AOC 24G2", size:23.8, res:"1080p", hz:144, panel:"IPS", response:1, price:13000 },
+  { name:"ASUS VG249Q1A", size:23.8, res:"1080p", hz:165, panel:"Fast IPS", response:1, price:17000 },
+  { name:"BenQ ZOWIE XL2411K", size:24, res:"1080p", hz:144, panel:"TN", response:1, price:18000 },
+  { name:"AOC 24G2SPU", size:24, res:"1080p", hz:165, panel:"IPS", response:1, price:16000 },
+  { name:"ViewSonic XG2405", size:24, res:"1080p", hz:144, panel:"IPS", response:1, price:15000 },
+  { name:"MSI G272QPF", size:27, res:"1440p", hz:170, panel:"Fast IPS", response:1, price:27000 },
+  { name:"Gigabyte M27Q", size:27, res:"1440p", hz:170, panel:"IPS", response:1, price:25000 },
+  { name:"Gigabyte M27Q X", size:27, res:"1440p", hz:240, panel:"Fast IPS", response:1, price:45000 },
+  { name:"Dell AW2724DM", size:27, res:"1440p", hz:180, panel:"Fast IPS", response:1, price:40000 },
+  { name:"Samsung Odyssey G7", size:27, res:"1440p", hz:240, panel:"VA", response:1, price:40000 },
+  { name:"LG 27GP850", size:27, res:"1440p", hz:165, panel:"Fast IPS", response:1, price:32000 },
+  { name:"ASUS ROG Swift PG27AQDM", size:26.5, res:"1440p", hz:240, panel:"OLED", response:0.03, price:90000 },
+  { name:"AOC Q27G2U", size:27, res:"1440p", hz:144, panel:"VA", response:1, price:20000 },
+  { name:"Dell S2721DGF", size:27, res:"1440p", hz:165, panel:"Fast IPS", response:1, price:30000 },
+  { name:"ASUS TUF VG27AQ", size:27, res:"1440p", hz:165, panel:"IPS", response:1, price:28000 },
+  { name:"LG 27GR95QE", size:27, res:"1440p", hz:240, panel:"OLED", response:0.03, price:80000 },
+  { name:"Samsung Odyssey G5", size:32, res:"1440p", hz:144, panel:"VA", response:1, price:24000 },
+  { name:"Gigabyte M32U", size:32, res:"2160p", hz:144, panel:"IPS", response:1, price:60000 },
+  { name:"ASUS ROG Swift PG32UQX", size:32, res:"2160p", hz:144, panel:"IPS", response:1, price:180000 },
+  { name:"Samsung Odyssey Neo G7", size:32, res:"2160p", hz:165, panel:"VA", response:1, price:90000 },
+  { name:"LG 27GN950", size:27, res:"2160p", hz:144, panel:"Fast IPS", response:1, price:55000 },
+  { name:"Xiaomi Mi Curved 34", size:34, res:"3440x1440", hz:144, panel:"VA", response:1, price:35000 },
+  { name:"Samsung Odyssey G9", size:49, res:"5120x1440", hz:240, panel:"VA", response:1, price:120000 },
+  { name:"Samsung Odyssey OLED G8", size:34, res:"3440x1440", hz:175, panel:"OLED", response:0.03, price:130000 }
+];
+
+const storages = [
+  { name:"Kingston A400 480GB", type:"SSD 2.5\" SATA", volume:480, read:450, write:450, tbw:160, price:3000 },
+  { name:"Crucial BX500 1TB", type:"SSD 2.5\" SATA", volume:1000, read:540, write:500, tbw:360, price:5500 },
+  { name:"Samsung 870 EVO 1TB", type:"SSD 2.5\" SATA", volume:1000, read:560, write:530, tbw:600, price:9000 },
+  { name:"Qumo Novation 3D 256GB", type:"SSD 2.5\" SATA", volume:256, read:500, write:450, tbw:150, price:2500 },
+  { name:"Kingston NV2 1TB", type:"SSD M.2 NVMe", volume:1000, read:3500, write:2100, tbw:320, price:6500 },
+  { name:"Samsung 980 1TB", type:"SSD M.2 NVMe", volume:1000, read:3500, write:3000, tbw:600, price:8000 },
+  { name:"WD Blue SN580 1TB", type:"SSD M.2 NVMe", volume:1000, read:4150, write:4150, tbw:600, price:8500 },
+  { name:"Samsung 970 EVO Plus 1TB", type:"SSD M.2 NVMe", volume:1000, read:3500, write:3300, tbw:600, price:10000 },
+  { name:"Crucial P3 Plus 1TB", type:"SSD M.2 NVMe", volume:1000, read:5000, write:4200, tbw:440, price:7500 },
+  { name:"Kingston KC3000 1TB", type:"SSD M.2 NVMe", volume:1000, read:7000, write:6000, tbw:800, price:13000 },
+  { name:"Samsung 980 Pro 1TB", type:"SSD M.2 NVMe", volume:1000, read:7000, write:5000, tbw:600, price:12000 },
+  { name:"Samsung 990 EVO 1TB", type:"SSD M.2 NVMe", volume:1000, read:5000, write:4200, tbw:600, price:11000 },
+  { name:"WD Black SN850X 2TB", type:"SSD M.2 NVMe", volume:2000, read:7300, write:6600, tbw:1200, price:19000 },
+  { name:"Seagate Barracuda 1TB", type:"HDD 3.5\"", volume:1000, read:190, write:190, tbw:0, price:4500 },
+  { name:"Hitachi 500GB", type:"HDD 3.5\"", volume:500, read:150, write:150, tbw:0, price:2500 },
+  { name:"Toshiba P300 2TB", type:"HDD 3.5\"", volume:2000, read:190, write:190, tbw:0, price:6500 },
+  { name:"WD Blue 2TB", type:"HDD 3.5\"", volume:2000, read:200, write:200, tbw:0, price:7000 },
+  { name:"Seagate IronWolf 4TB", type:"HDD 3.5\"", volume:4000, read:190, write:180, tbw:0, price:11000 },
+  { name:"WD Purple 2TB", type:"HDD 3.5\"", volume:2000, read:180, write:180, tbw:0, price:8000 }
+];
+
+const psus = [
+  { name:"FSP ATX-500PNR", watt:500, cert:"80+ White", connectors:"1×8-pin (6+2)" },
+  { name:"FSP Hyper K 600W", watt:600, cert:"80+ White", connectors:"2×8-pin (6+2)" },
+  { name:"DeepCool PF600", watt:600, cert:"80+ White", connectors:"1×8-pin (6+2)" },
+  { name:"DeepCool PK650D", watt:650, cert:"80+ Bronze", connectors:"2×8-pin (6+2)" },
+  { name:"Chieftec Element 650W", watt:650, cert:"80+ Bronze", connectors:"2×8-pin (6+2)" },
+  { name:"Chieftec Polaris 750W", watt:750, cert:"80+ Gold", connectors:"2×8-pin (6+2)" },
+  { name:"be quiet! System Power 10 600W", watt:600, cert:"80+ Bronze", connectors:"2×8-pin (6+2)" },
+  { name:"be quiet! Pure Power 12 M 850W", watt:850, cert:"80+ Gold", connectors:"4×8-pin + 12VHPWR" },
+  { name:"Corsair RM650", watt:650, cert:"80+ Gold", connectors:"2×8-pin (6+2)" },
+  { name:"Corsair RM850x", watt:850, cert:"80+ Gold", connectors:"4×8-pin + 12VHPWR" },
+  { name:"MSI MAG A650BN", watt:650, cert:"80+ Bronze", connectors:"2×8-pin (6+2)" },
+  { name:"Cougar XTC 600W", watt:600, cert:"80+ White", connectors:"1×8-pin (6+2)" }
+];
+
+const thresholds = {
+  esports:  { 720: 100, 1080: 200, 1440: 350, 2160: 500 },
+  oldStory: { 720: 150, 1080: 250, 1440: 400, 2160: 550 },
+  midStory: { 720: 250, 1080: 400, 1440: 600, 2160: 750 },
+  newStory: { 720: 400, 1080: 600, 1440: 800, 2160: 950 }
+};
+
+// ============================================================
+// ================== НАСТРОЙКИ ===============================
+// ============================================================
+function toggleSettings() { document.getElementById("settingsPanel").classList.toggle("open"); }
+function setTheme(name) {
+  document.body.className = "theme-" + name;
+  document.querySelectorAll(".theme-dot").forEach(d => d.classList.toggle("active", d.dataset.theme === name));
+  localStorage.setItem("pcTheme", name);
+}
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("soundSwitch").classList.toggle("on", soundEnabled);
+  localStorage.setItem("pcSound", soundEnabled);
+  if (soundEnabled) { initAudio(); startAmbient(); } else { stopAmbient(); }
+}
+setTheme(localStorage.getItem("pcTheme") || "blue");
+if (!soundEnabled) document.getElementById("soundSwitch").classList.remove("on");
+
+// ============================================================
+// ================== ПЕРЕХОДЫ ================================
+// ============================================================
+function startApp() {
+  initAudio(); startAmbient(); sfx.click();
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("hub").classList.add("visible");
+  document.getElementById("closeHub").style.display = "block";
+  document.getElementById("workspace").classList.remove("visible");
+  document.getElementById("hubTiles").style.display = "grid";
+}
+function closeHub() {
+  sfx.click();
+  document.getElementById("intro").classList.remove("hidden");
+  document.getElementById("hub").classList.remove("visible");
+  document.getElementById("closeHub").style.display = "none";
+  backToHub();
+}
+function backToHub() {
+  sfx.click();
+  document.getElementById("workspace").classList.remove("visible");
+  document.getElementById("hubTiles").style.display = "grid";
+}
+function openSection(name) {
+  sfx.click();
+  document.getElementById("hubTiles").style.display = "none";
+  document.getElementById("workspace").classList.add("visible");
+  if (name === "compat") openCompat();
+  else if (name === "gpuPick") openGpuPick();
+  else if (name === "gpuCompare") openGpuCompare();
+  else if (name === "cpuPick") openCpuPick();
+  else if (name === "cpuCompare") openCpuCompare();
+  else if (name === "psu") openPsu();
+  else if (name === "monitors") openMonitors();
+  else if (name === "monPick") openMonPick();
+  else if (name === "storage") openStorage();
+  else if (name === "fpsCalc") openFpsCalc();
+  else if (name === "upgrade") openUpgrade();
+  else if (name === "buildPc") openBuildPc();
+  else if (name === "dictionary") openDictionary();
+  else if (name === "myths") openMyths();
+}
+document.addEventListener("mouseover", e => {
+  if (e.target.closest(".tile, .primary-btn, .back-btn, button")) sfx.hover();
+});
+
+// ============================================================
+// ================== 1. СОВМЕСТИМОСТЬ ========================
+// ============================================================
+let selectedParts = { cpu:false, mb:false, ram:false, gpu:false, psu:false, case:false };
+
+function openCompat() {
+  document.getElementById("wsTitle").textContent = "Совместимость";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <p style="font-size:14px;color:var(--muted);">Отметь комплектующие, которые хочешь проверить. Проверяются только связи между отмеченными.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-small" onclick="selectAllParts()">✅ Выбрать всё</button>
+      <button class="btn-small" onclick="clearAllParts()">✖ Снять всё</button>
+    </div>
+    <div class="grid-checks">
+      <div class="comp-square" data-part="cpu" onclick="togglePart('cpu')"><div class="checkmark">✅</div><div class="sicon">🧠</div><div class="sname">Процессор</div></div>
+      <div class="comp-square" data-part="mb" onclick="togglePart('mb')"><div class="checkmark">✅</div><div class="sicon">🔲</div><div class="sname">Материнская плата</div></div>
+      <div class="comp-square" data-part="ram" onclick="togglePart('ram')"><div class="checkmark">✅</div><div class="sicon">⚡</div><div class="sname">Оперативная память</div></div>
+      <div class="comp-square" data-part="gpu" onclick="togglePart('gpu')"><div class="checkmark">✅</div><div class="sicon">🎮</div><div class="sname">Видеокарта</div></div>
+      <div class="comp-square" data-part="psu" onclick="togglePart('psu')"><div class="checkmark">✅</div><div class="sicon">🔌</div><div class="sname">Блок питания</div></div>
+      <div class="comp-square" data-part="case" onclick="togglePart('case')"><div class="checkmark">✅</div><div class="sicon">📦</div><div class="sname">Корпус</div></div>
+    </div>
+    <div id="compatInputs" class="comp-inputs"></div>
+    <button class="primary-btn" onclick="runCompat()">Проверить</button>
+    <div id="compatResult" class="result-box"></div>
+  `;
+  selectedParts = { cpu:false, mb:false, ram:false, gpu:false, psu:false, case:false };
+  renderCompatInputs();
+}
+function togglePart(part) {
+  sfx.click();
+  selectedParts[part] = !selectedParts[part];
+  document.querySelectorAll(".comp-square").forEach(el => {
+    if (el.dataset.part === part) el.classList.toggle("selected", selectedParts[part]);
+  });
+  renderCompatInputs();
+}
+function selectAllParts() {
+  sfx.click();
+  Object.keys(selectedParts).forEach(k => selectedParts[k] = true);
+  document.querySelectorAll(".comp-square").forEach(el => el.classList.add("selected"));
+  renderCompatInputs();
+}
+function clearAllParts() {
+  sfx.click();
+  Object.keys(selectedParts).forEach(k => selectedParts[k] = false);
+  document.querySelectorAll(".comp-square").forEach(el => el.classList.remove("selected"));
+  renderCompatInputs();
+}
+function renderCompatInputs() {
+  const box = document.getElementById("compatInputs");
+  let html = "";
+  if (selectedParts.cpu) html += `<div class="comp-input-box"><h4>Процессор</h4><select id="selCpu">${cpus.map((x,i)=>`<option value="${i}">${x.brand} ${x.id} (${x.socket})</option>`).join("")}</select></div>`;
+  if (selectedParts.mb) html += `<div class="comp-input-box"><h4>Материнская плата</h4><select id="selMb">${motherboards.map((x,i)=>`<option value="${i}">${x.id} (${x.socket}, ${x.ddr}, ${x.form})</option>`).join("")}</select></div>`;
+  if (selectedParts.ram) html += `<div class="comp-input-box"><h4>Оперативная память</h4><select id="selRam">${rams.map((x,i)=>`<option value="${i}">${x.id}</option>`).join("")}</select></div>`;
+  if (selectedParts.gpu) html += `<div class="comp-input-box"><h4>Видеокарта</h4><select id="selGpu">${gpus.map((x,i)=>`<option value="${i}">[${x.series}] ${x.name} (${x.length} мм)</option>`).join("")}</select></div>`;
+  if (selectedParts.psu) html += `<div class="comp-input-box"><h4>Блок питания</h4><select id="selPsu">${psus.map((x,i)=>`<option value="${i}">${x.name} — ${x.watt} Вт</option>`).join("")}</select></div>`;
+  if (selectedParts.case) {
+    html += `<div class="comp-input-box"><h4>Корпус</h4>
+      <label style="margin-top:4px;font-size:12px;">Форм-фактор</label>
+      <select id="selCaseForm"><option value="ATX">ATX</option><option value="mATX">mATX</option><option value="ITX">ITX</option></select>
+      <label style="margin-top:8px;font-size:12px;">Макс. длина видеокарты (мм)</label>
+      <input id="selCaseLen" type="number" min="150" max="450" value="320">
+    </div>`;
+  }
+  box.innerHTML = html;
+}
+function runCompat() {
+  const selected = Object.keys(selectedParts).filter(k => selectedParts[k]);
+  const res = document.getElementById("compatResult");
+  if (selected.length < 2) {
+    sfx.error();
+    res.className = "result-box err";
+    res.innerHTML = "<h3>⚠️ Выбери минимум две детали</h3><p>Чтобы проверить совместимость, отметь хотя бы два квадрата.</p>";
+    return;
+  }
+  const errors = [], warnings = [];
+  const cpu = selectedParts.cpu ? cpus[document.getElementById("selCpu").value] : null;
+  const mb  = selectedParts.mb  ? motherboards[document.getElementById("selMb").value] : null;
+  const ram = selectedParts.ram ? rams[document.getElementById("selRam").value] : null;
+  const gpu = selectedParts.gpu ? gpus[document.getElementById("selGpu").value] : null;
+  const psu = selectedParts.psu ? psus[document.getElementById("selPsu").value] : null;
+  const caseForm = selectedParts.case ? document.getElementById("selCaseForm").value : null;
+  const caseLen = selectedParts.case ? parseInt(document.getElementById("selCaseLen").value) : null;
+
+  if (cpu && mb && cpu.socket !== mb.socket) errors.push(`Сокет не совпадает: процессор ${cpu.socket}, плата ${mb.socket}`);
+  if (cpu && mb && ram) {
+    if (!cpu.ddr.includes(mb.ddr)) errors.push(`Процессор не поддерживает ${mb.ddr}`);
+    if (ram.ddr !== mb.ddr) errors.push(`Память ${ram.ddr} не подходит к плате с ${mb.ddr}`);
+    if (ram.speed > mb.maxSpeed) warnings.push(`Память ${ram.speed} МГц будет работать на ${mb.maxSpeed} МГц`);
+    const total = ram.capacity * ram.modules;
+    if (total > mb.maxGb) errors.push(`Слишком много памяти: ${total} ГБ > ${mb.maxGb} ГБ`);
+    if (ram.modules > mb.slots) errors.push(`Нужно ${ram.modules} слота, на плате только ${mb.slots}`);
+  } else if (cpu && ram && !mb) {
+    if (!cpu.ddr.includes(ram.ddr)) errors.push(`Процессор не поддерживает память ${ram.ddr}`);
+  }
+  if (gpu && psu) {
+    const rec = recommendedPSU(gpu.tdp);
+    if (psu.watt < rec) warnings.push(`Для ${gpu.name} рекомендуется БП от ${rec} Вт (у выбранного ${psu.watt} Вт)`);
+    if (gpu.connector.includes("12V") && !psu.connectors.includes("12V")) warnings.push(`Нужен разъём 12VHPWR / 12V-2x6 (у выбранного БП его нет)`);
+  }
+  if (gpu && caseLen !== null) {
+    if (gpu.length > caseLen) errors.push(`Видеокарта ${gpu.name} (${gpu.length} мм) не влезет в корпус (макс. ${caseLen} мм)`);
+    else if (caseLen - gpu.length < 15) warnings.push(`Видеокарта ${gpu.name} впритык: останется ${caseLen - gpu.length} мм`);
+  }
+  if (mb && caseForm) {
+    const order = { ITX:1, mATX:2, ATX:3 };
+    if (order[mb.form] > order[caseForm]) errors.push(`Плата ${mb.id} (${mb.form}) не влезет в корпус ${caseForm}`);
+  }
+
+  if (errors.length === 0 && warnings.length === 0) {
+    sfx.success();
+    res.className = "result-box ok";
+    res.innerHTML = "<h3>✅ Всё совместимо</h3><p>Проверенные детали подходят друг к другу.</p>";
+  } else if (errors.length === 0) {
+    res.className = "result-box warn";
+    res.innerHTML = "<h3>⚠️ Есть нюансы</h3><ul>" + warnings.map(w=>`<li>${w}</li>`).join("") + "</ul>";
+  } else {
+    sfx.error();
+    res.className = "result-box err";
+    res.innerHTML = "<h3>❌ Несовместимо</h3><ul>" + errors.map(e=>`<li>${e}</li>`).join("") +
+      (warnings.length ? warnings.map(w=>`<li>${w}</li>`).join("") : "") + "</ul>";
+  }
+}
+function recommendedPSU(tdp) {
+  if (tdp >= 400) return 1000;
+  if (tdp >= 300) return 850;
+  if (tdp >= 220) return 700;
+  if (tdp >= 180) return 600;
+  if (tdp >= 150) return 550;
+  if (tdp >= 120) return 500;
+  if (tdp >= 90)  return 450;
+  return 400;
+}
+
+// ============================================================
+// ================== 2. ПОДБОР ВИДЕОКАРТЫ ====================
+// ============================================================
+function openGpuPick() {
+  document.getElementById("wsTitle").textContent = "Подбор видеокарты";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <label>Бюджет (₽)</label>
+    <input type="number" id="pickBudget" min="3000" max="300000" step="1000" value="30000">
+    <label>Разрешение</label>
+    <select id="pickRes"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">2160p (4K)</option></select>
+    <label>Категория игр</label>
+    <select id="pickCat"><option value="esports">Киберспорт</option><option value="oldStory">Старые сюжетки</option><option value="midStory" selected>Средние сюжетки</option><option value="newStory">Новые сюжетки</option></select>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:400;"><input type="checkbox" id="pickUsed"> Учитывать б/у цены</label>
+    <button class="primary-btn" onclick="runGpuPick()">Подобрать</button>
+    <div id="pickResult"></div>
+  `;
+}
+function runGpuPick() {
+  const budget = parseInt(document.getElementById("pickBudget").value);
+  const resolution = document.getElementById("pickRes").value;
+  const category = document.getElementById("pickCat").value;
+  const useUsed = document.getElementById("pickUsed").checked;
+  const threshold = thresholds[category][resolution];
+  const res = document.getElementById("pickResult");
+  const priceOf = g => useUsed ? g.priceUsed : g.price;
+
+  const inBudget = gpus.map(g => ({ ...g, effectivePrice: priceOf(g), used: useUsed })).filter(g => g.effectivePrice <= budget);
+  const passing = inBudget.filter(g => g.score >= threshold);
+  passing.sort((a,b) => b.score - a.score);
+
+  if (passing.length === 0) {
+    const above = gpus.map(g => ({ ...g, effectivePrice: priceOf(g), used: useUsed }))
+      .filter(g => g.effectivePrice > budget && g.score >= threshold)
+      .sort((a,b) => a.effectivePrice - b.effectivePrice);
+    if (above.length === 0) {
+      sfx.error();
+      res.className = "result-box err";
+      res.innerHTML = "<h3>❌ Ничего не подходит</h3><p>Даже выше бюджета нет карт под эту категорию и разрешение.</p>";
+    } else {
+      const n = above[0];
+      res.className = "result-box warn";
+      res.innerHTML = `<h3>⚠️ За ${budget.toLocaleString()} ₽ не потянет</h3><p>Ближайший вариант: <b>${n.name}</b> за ${n.effectivePrice.toLocaleString()} ₽ (очки: ${n.score}, порог: ${threshold}).</p>`;
+    }
+    return;
+  }
+  sfx.success();
+  const top3 = passing.slice(0, 3);
+  const medals = ["🥇", "🥈", "🥉"];
+  let html = `<h3 style="margin-top:16px;">✅ Топ-3 по мощности под бюджет ${budget.toLocaleString()} ₽</h3>`;
+  html += `<p style="font-size:13px;color:var(--muted);">Порог: ${threshold} очков</p>`;
+  top3.forEach((g, i) => {
+    html += `<div class="gpu-card">
+      <h4>${medals[i]} ${g.name} ${g.used ? "(б/у)" : ""}</h4>
+      <div>Цена: <b>${g.effectivePrice.toLocaleString()} ₽</b> • Очки: <b>${g.score}</b> • VRAM: <b>${g.vram} ГБ</b></div>
+      <div>TDP: ${g.tdp} Вт (БП от ${recommendedPSU(g.tdp)} Вт) • Длина: ${g.length} мм</div>
+    </div>`;
+  });
+  res.className = "result-box ok";
+  res.innerHTML = html;
+}
+
+// ============================================================
+// ================== 3. СРАВНЕНИЕ 3 ВИДЕОКАРТ ================
+// ============================================================
+function openGpuCompare() {
+  document.getElementById("wsTitle").textContent = "Сравнение видеокарт (до 3)";
+  const c = document.getElementById("wsContent");
+  const opts = gpus.map((x,i)=>`<option value="${i}">[${x.series}] ${x.name}</option>`).join("");
+  c.innerHTML = `
+    <label>Видеокарта 1</label><select id="gpuA">${opts}</select>
+    <label>Видеокарта 2</label><select id="gpuB">${opts}</select>
+    <label>Видеокарта 3 (необязательно)</label><select id="gpuC"><option value="">— не выбрано —</option>${opts}</select>
+    <button class="primary-btn" onclick="compareGpu()">Сравнить</button>
+    <div id="gpuCompResult"></div>
+  `;
+}
+function compareGpu() {
+  const idxs = [document.getElementById("gpuA").value, document.getElementById("gpuB").value, document.getElementById("gpuC").value].filter(v => v !== "");
+  const cards = idxs.map(i => gpus[Number(i)]);
+  const res = document.getElementById("gpuCompResult");
+  if (cards.length < 2) { sfx.error(); res.innerHTML = "<p>Выбери минимум 2 карты.</p>"; return; }
+  let cardsHtml = "";
+  cards.forEach(g => {
+    cardsHtml += `<div class="compare-card">
+      <h3>${g.name}</h3>
+      <div class="stat-row"><span>Очки</span><b>${g.score}</b></div>
+      <div class="stat-row"><span>VRAM</span><b>${g.vram} ГБ</b></div>
+      <div class="stat-row"><span>TDP</span><b>${g.tdp} Вт</b></div>
+      <div class="stat-row"><span>Длина</span><b>${g.length} мм</b></div>
+      <div class="stat-row"><span>Год</span><b>${g.year}</b></div>
+    </div>`;
+  });
+  const fastest = cards.slice().sort((a,b) => b.score - a.score)[0];
+  const verdict = `<b>Самый мощный:</b> ${fastest.name} (${fastest.score} очков).`;
+  sfx.success();
+  res.innerHTML = `<div class="compare-grid">${cardsHtml}</div><div class="verdict">${verdict}</div>`;
+}
+
+// ============================================================
+// ================== 4. ПОДБОР ПРОЦЕССОРА ====================
+// ============================================================
+function openCpuPick() {
+  document.getElementById("wsTitle").textContent = "Подбор процессора";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <label>Бюджет (₽)</label>
+    <input type="number" id="cpuBudget" min="3000" max="100000" step="1000" value="20000">
+    <label>Сокет</label>
+    <select id="cpuSocket"><option value="any" selected>Любой</option><option value="LGA1155">LGA1155</option><option value="LGA1150">LGA1150</option><option value="LGA1151">LGA1151</option><option value="LGA1200">LGA1200</option><option value="LGA1700">LGA1700</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA2011-3">LGA2011-3</option></select>
+    <label>Тип памяти</label>
+    <select id="cpuDdr"><option value="any" selected>Любой</option><option value="DDR3">DDR3</option><option value="DDR4">DDR4</option><option value="DDR5">DDR5</option></select>
+    <button class="primary-btn" onclick="runCpuPick()">Подобрать</button>
+    <div id="cpuPickResult"></div>
+  `;
+}
+function runCpuPick() {
+  const budget = parseInt(document.getElementById("cpuBudget").value);
+  const socket = document.getElementById("cpuSocket").value;
+  const ddr = document.getElementById("cpuDdr").value;
+  const res = document.getElementById("cpuPickResult");
+
+  let list = cpus.filter(c => c.price <= budget);
+  if (socket !== "any") list = list.filter(c => c.socket === socket);
+  if (ddr !== "any") list = list.filter(c => c.ddr.includes(ddr));
+  list.sort((a,b) => b.score - a.score);
+
+  if (list.length === 0) {
+    sfx.error();
+    res.className = "result-box err";
+    res.innerHTML = "<h3>❌ Ничего не найдено</h3><p>Под эти фильтры и бюджет процессоров нет.</p>";
+    return;
+  }
+  sfx.success();
+  const top3 = list.slice(0, 3);
+  const medals = ["🥇", "🥈", "🥉"];
+  let html = `<h3 style="margin-top:16px;">✅ Топ-3 по мощности под ${budget.toLocaleString()} ₽</h3>`;
+  top3.forEach((c, i) => {
+    html += `<div class="gpu-card">
+      <h4>${medals[i]} ${c.brand} ${c.id}</h4>
+      <div>Цена: <b>${c.price.toLocaleString()} ₽</b> • Очки: <b>${c.score}</b></div>
+      <div>Сокет: ${c.socket} • Поколение: ${c.gen} • Память: ${c.ddr.join(" / ")}</div>
+    </div>`;
+  });
+  res.className = "result-box ok";
+  res.innerHTML = html;
+}
+
+// ============================================================
+// ================== 5. СРАВНЕНИЕ ПРОЦЕССОРОВ ================
+// ============================================================
+function openCpuCompare() {
+  document.getElementById("wsTitle").textContent = "Сравнение процессоров";
+  const c = document.getElementById("wsContent");
+  const opts = cpus.map((x,i)=>`<option value="${i}">${x.brand} ${x.id}</option>`).join("");
+  c.innerHTML = `
+    <label>Процессор 1</label><select id="cpuA">${opts}</select>
+    <label>Процессор 2</label><select id="cpuB">${opts}</select>
+    <button class="primary-btn" onclick="compareCpu()">Сравнить</button>
+    <div id="cpuCompResult"></div>
+  `;
+}
+function compareCpu() {
+  const a = cpus[document.getElementById("cpuA").value];
+  const b = cpus[document.getElementById("cpuB").value];
+  const res = document.getElementById("cpuCompResult");
+  const diffScore = a.score >= b.score
+    ? `+${Math.round((a.score - b.score) / b.score * 100)}%`
+    : `-${Math.round((b.score - a.score) / a.score * 100)}%`;
+  const winner = a.score >= b.score ? a : b;
+  sfx.success();
+  res.innerHTML = `
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h3>${a.brand} ${a.id}</h3>
+        <div class="stat-row"><span>Сокет</span><b>${a.socket}</b></div>
+        <div class="stat-row"><span>Поколение</span><b>${a.gen}</b></div>
+        <div class="stat-row"><span>Память</span><b>${a.ddr.join(" / ")}</b></div>
+        <div class="stat-row"><span>Очки</span><b>${a.score}</b></div>
+      </div>
+      <div class="compare-card">
+        <h3>${b.brand} ${b.id}</h3>
+        <div class="stat-row"><span>Сокет</span><b>${b.socket}</b></div>
+        <div class="stat-row"><span>Поколение</span><b>${b.gen}</b></div>
+        <div class="stat-row"><span>Память</span><b>${b.ddr.join(" / ")}</b></div>
+        <div class="stat-row"><span>Очки</span><b>${b.score}</b></div>
+      </div>
+    </div>
+    <div class="verdict"><b>${winner.brand} ${winner.id}</b> мощнее на ${diffScore} (по условным очкам).</div>
+  `;
+}
+
+// ============================================================
+// ================== 6. БЛОК ПИТАНИЯ =========================
+// ============================================================
+function openPsu() {
+  document.getElementById("wsTitle").textContent = "Блок питания";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <label>Выбери видеокарту</label>
+    <select id="psuGpuSel">${gpus.map((x,i)=>`<option value="${i}">[${x.series}] ${x.name} (${x.tdp} Вт)</option>`).join("")}</select>
+    <label>Выбери БП (необязательно)</label>
+    <select id="psuModelSel"><option value="">— без выбора —</option>${psus.map((x,i)=>`<option value="${i}">${x.name} — ${x.watt} Вт (${x.cert})</option>`).join("")}</select>
+    <button class="primary-btn" onclick="showPsu()">Какой БП нужен?</button>
+    <div id="psuResult"></div>
+  `;
+}
+function showPsu() {
+  const g = gpus[document.getElementById("psuGpuSel").value];
+  const psuIdx = document.getElementById("psuModelSel").value;
+  const psu = psuIdx !== "" ? psus[Number(psuIdx)] : null;
+  const rec = recommendedPSU(g.tdp);
+  const min = Math.max(300, rec - 100);
+  const warns = [];
+  if (g.tdp >= 250) warns.push("Мощная карта — бери качественный БП, не noname.");
+  if (g.connector.includes("12V")) warns.push("Нужен разъём 12VHPWR / 12V-2x6 (или переходник).");
+  if (g.connector.includes("8-pin + 8-pin")) warns.push("Нужны два отдельных кабеля 8-pin.");
+  if (g.connector === "без доп. питания") warns.push("Доп. питание не нужно — хватит слота PCIe.");
+
+  let psuCheck = "";
+  if (psu) {
+    if (psu.watt < rec) psuCheck = `<p style="color:#f0c040;"><b>⚠️ Выбранный БП ${psu.name} (${psu.watt} Вт) слабее рекомендации (${rec} Вт).</b></p>`;
+    else psuCheck = `<p style="color:#7ee787;"><b>✅ Выбранный БП ${psu.name} (${psu.watt} Вт) подходит.</b></p>`;
+  }
+
+  sfx.success();
+  const res = document.getElementById("psuResult");
+  res.className = "result-box " + (g.tdp >= 250 ? "warn" : "ok");
+  res.innerHTML = `
+    <h3>🔌 ${g.name}</h3>
+    <p><b>TDP:</b> ${g.tdp} Вт</p>
+    <p><b>Разъём питания:</b> ${g.connector}</p>
+    <p><b>Рекомендуемый БП:</b> ${rec} Вт</p>
+    <p><b>Минимум (если БП уже есть):</b> ${min} Вт</p>
+    ${psuCheck}
+    ${warns.length ? "<ul>" + warns.map(w=>`<li>${w}</li>`).join("") + "</ul>" : ""}
+  `;
+}
+
+// ============================================================
+// ================== 7. МОНИТОРЫ (СРАВНЕНИЕ) =================
+// ============================================================
+function openMonitors() {
+  document.getElementById("wsTitle").textContent = "Мониторы (сравнение)";
+  const c = document.getElementById("wsContent");
+  const opts = monitors.map((m,i)=>`<option value="${i}">${m.name} (${m.size}" ${m.res} ${m.hz} Гц, ${m.panel})</option>`).join("");
+  c.innerHTML = `
+    <label>Монитор 1</label><select id="monA">${opts}</select>
+    <label>Монитор 2</label><select id="monB">${opts}</select>
+    <button class="primary-btn" onclick="compareMonitors()">Сравнить</button>
+    <div id="monResult"></div>
+  `;
+}
+function compareMonitors() {
+  const a = monitors[document.getElementById("monA").value];
+  const b = monitors[document.getElementById("monB").value];
+  const res = document.getElementById("monResult");
+  function card(m) {
+    return `<div class="compare-card">
+      <h3>${m.name}</h3>
+      <div class="stat-row"><span>Диагональ</span><b>${m.size}"</b></div>
+      <div class="stat-row"><span>Разрешение</span><b>${m.res}</b></div>
+      <div class="stat-row"><span>Частота</span><b>${m.hz} Гц</b></div>
+      <div class="stat-row"><span>Матрица</span><b>${m.panel}</b></div>
+      <div class="stat-row"><span>Отклик</span><b>${m.response} мс</b></div>
+    </div>`;
+  }
+  let verdict = "";
+  if (a.hz !== b.hz) {
+    const hzWinner = a.hz > b.hz ? a : b;
+    verdict += `<b>Более быстрый по Гц:</b> ${hzWinner.name} (${hzWinner.hz} Гц).<br>`;
+  }
+  if (a.panel !== b.panel) verdict += `<b>Матрицы:</b> ${a.name} — ${a.panel}, ${b.name} — ${b.panel}.`;
+  if (!verdict) verdict = "Характеристики по частоте и матрице совпадают.";
+  sfx.success();
+  res.innerHTML = `<div class="compare-grid">${card(a)}${card(b)}</div><div class="verdict">${verdict}</div>`;
+}
+
+// ============================================================
+// ================== 8. ПОДБОР МОНИТОРА ======================
+// ============================================================
+function openMonPick() {
+  document.getElementById("wsTitle").textContent = "Подбор монитора";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <label>Бюджет (₽)</label>
+    <input type="number" id="monBudget" min="5000" max="200000" step="1000" value="30000">
+    <label>Разрешение</label>
+    <select id="monRes"><option value="any" selected>Любое</option><option value="1080p">1080p</option><option value="1440p">1440p</option><option value="2160p">2160p (4K)</option><option value="3440x1440">3440x1440</option><option value="5120x1440">5120x1440</option></select>
+    <label>Матрица</label>
+    <select id="monPanel"><option value="any" selected>Любая</option><option value="Fast IPS">Fast IPS</option><option value="IPS">IPS</option><option value="VA">VA</option><option value="TN">TN</option><option value="OLED">OLED</option></select>
+    <label>Минимальная герцовка</label>
+    <select id="monHz"><option value="0" selected>Любая</option><option value="144">от 144 Гц</option><option value="165">от 165 Гц</option><option value="240">от 240 Гц</option></select>
+    <button class="primary-btn" onclick="runMonPick()">Подобрать</button>
+    <div id="monPickResult"></div>
+  `;
+}
+function runMonPick() {
+  const budget = parseInt(document.getElementById("monBudget").value);
+  const res = document.getElementById("monRes").value;
+  const panel = document.getElementById("monPanel").value;
+  const hz = parseInt(document.getElementById("monHz").value);
+  const out = document.getElementById("monPickResult");
+
+  let list = monitors.filter(m => m.price <= budget);
+  if (res !== "any") list = list.filter(m => m.res === res);
+  if (panel !== "any") list = list.filter(m => m.panel === panel);
+  if (hz > 0) list = list.filter(m => m.hz >= hz);
+
+  if (list.length === 0) {
+    sfx.error();
+    out.className = "result-box err";
+    out.innerHTML = "<h3>❌ Ничего не найдено</h3><p>Под эти фильтры и бюджет мониторов нет.</p>";
+    return;
+  }
+  list.sort((a,b) => b.hz - a.hz);
+  sfx.success();
+  const top3 = list.slice(0, 3);
+  const medals = ["🥇", "🥈", "🥉"];
+  let html = `<h3 style="margin-top:16px;">✅ Топ-3 монитора под ${budget.toLocaleString()} ₽</h3>`;
+  top3.forEach((m, i) => {
+    html += `<div class="gpu-card">
+      <h4>${medals[i]} ${m.name}</h4>
+      <div>Цена: <b>${m.price.toLocaleString()} ₽</b> • ${m.size}" ${m.res} • ${m.hz} Гц • ${m.panel} • ${m.response} мс</div>
+    </div>`;
+  });
+  out.className = "result-box ok";
+  out.innerHTML = html;
+}
+
+// ============================================================
+// ================== 9. SSD / HDD ============================
+// ============================================================
+function openStorage() {
+  document.getElementById("wsTitle").textContent = "SSD / HDD";
+  const c = document.getElementById("wsContent");
+  const opts = storages.map((s,i)=>`<option value="${i}">${s.name} (${s.type}, ${s.volume} ГБ)</option>`).join("");
+  c.innerHTML = `
+    <label>Накопитель 1</label><select id="stA">${opts}</select>
+    <label>Накопитель 2</label><select id="stB">${opts}</select>
+    <button class="primary-btn" onclick="compareStorage()">Сравнить</button>
+    <div id="stResult"></div>
+  `;
+}
+function compareStorage() {
+  const a = storages[document.getElementById("stA").value];
+  const b = storages[document.getElementById("stB").value];
+  const res = document.getElementById("stResult");
+  function card(s) {
+    return `<div class="compare-card">
+      <h3>${s.name}</h3>
+      <div class="stat-row"><span>Тип</span><b>${s.type}</b></div>
+      <div class="stat-row"><span>Объём</span><b>${s.volume} ГБ</b></div>
+      <div class="stat-row"><span>Чтение</span><b>${s.read} МБ/с</b></div>
+      <div class="stat-row"><span>Запись</span><b>${s.write} МБ/с</b></div>
+      <div class="stat-row"><span>TBW</span><b>${s.tbw ? s.tbw + " ТБ" : "—"}</b></div>
+    </div>`;
+  }
+  const verdict = `<b>Быстрее по чтению:</b> ${(a.read >= b.read ? a : b).name}.`;
+  sfx.success();
+  res.innerHTML = `<div class="compare-grid">${card(a)}${card(b)}</div><div class="verdict">${verdict}</div>`;
+}
+
+// ============================================================
+// ================== 10. КАЛЬКУЛЯТОР FPS =====================
+// ============================================================
+function openFpsCalc() {
+  document.getElementById("wsTitle").textContent = "Калькулятор FPS";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <label>Видеокарта</label>
+    <select id="fpsGpu">${gpus.map((g,i)=>`<option value="${i}">[${g.series}] ${g.name}</option>`).join("")}</select>
+    <label>Разрешение</label>
+    <select id="fpsRes"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">2160p</option></select>
+    <label>Категория игр</label>
+    <select id="fpsCat"><option value="esports">Киберспорт</option><option value="oldStory">Старые сюжетки</option><option value="midStory" selected>Средние сюжетки</option><option value="newStory">Новые сюжетки</option></select>
+    <button class="primary-btn" onclick="runFpsCalc()">Рассчитать</button>
+    <div id="fpsResult"></div>
+  `;
+}
+function runFpsCalc() {
+  const g = gpus[document.getElementById("fpsGpu").value];
+  const res = document.getElementById("fpsRes").value;
+  const cat = document.getElementById("fpsCat").value;
+  const out = document.getElementById("fpsResult");
+  const resFactor = { 720: 1.6, 1080: 1.0, 1440: 0.65, 2160: 0.38 }[res];
+  const catFactor = { esports: 1.8, oldStory: 1.3, midStory: 1.0, newStory: 0.7 }[cat];
+  const fps = Math.round(g.score * resFactor * catFactor * 0.6);
+  sfx.success();
+  out.className = "result-box ok";
+  out.innerHTML = `<h3>📊 ${g.name}</h3>
+    <p>Разрешение: ${res}p • Категория: ${cat}</p>
+    <p><b>Примерный FPS: ~${fps}</b></p>
+    <p style="font-size:12px;color:var(--muted);">Оценка условная, зависит от конкретной игры и настроек.</p>`;
+}
+
+// ============================================================
+// ================== 11. ЧТО АПГРЕЙДИТЬ ======================
+// ============================================================
+function openUpgrade() {
+  document.getElementById("wsTitle").textContent = "Что апгрейдить?";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <label>Текущий процессор</label>
+    <select id="upCpu">${cpus.map((x,i)=>`<option value="${i}">${x.brand} ${x.id}</option>`).join("")}</select>
+    <label>Текущая видеокарта</label>
+    <select id="upGpu">${gpus.map((x,i)=>`<option value="${i}">[${x.series}] ${x.name}</option>`).join("")}</select>
+    <label>Текущая память</label>
+    <select id="upRam">${rams.map((x,i)=>`<option value="${i}">${x.id}</option>`).join("")}</select>
+    <button class="primary-btn" onclick="runUpgrade()">Что менять?</button>
+    <div id="upResult"></div>
+  `;
+}
+function runUpgrade() {
+  const cpu = cpus[document.getElementById("upCpu").value];
+  const gpu = gpus[document.getElementById("upGpu").value];
+  const ram = rams[document.getElementById("upRam").value];
+  const out = document.getElementById("upResult");
+  const tips = [];
+  const cpuScore = cpu.score;
+  const gpuScore = gpu.score;
+  if (gpuScore < cpuScore * 0.9) tips.push("Видеокарта слабее процессора — она узкое место. Меняй GPU.");
+  if (cpuScore < gpuScore * 0.6) tips.push("Процессор может не успевать за видеокартой. Стоит обновить CPU.");
+  if (ram.capacity < 16) tips.push("Памяти меньше 16 ГБ — для современных игр стоит добавить до 16–32 ГБ.");
+  if (ram.speed < 2666) tips.push("Память на низкой частоте — проверь XMP или подумай о замене.");
+  if (tips.length === 0) tips.push("Сборка сбалансирована — явного узкого места нет.");
+  sfx.success();
+  out.className = "result-box ok";
+  out.innerHTML = "<h3>🔧 Рекомендации</h3><ul>" + tips.map(t=>`<li>${t}</li>`).join("") + "</ul>";
+}
+
+// ============================================================
+// ================== 12. СОБРАТЬ ПК ==========================
+// ============================================================
+function openBuildPc() {
+  document.getElementById("wsTitle").textContent = "Собрать ПК";
+  const c = document.getElementById("wsContent");
+  c.innerHTML = `
+    <label>Бюджет (₽)</label>
+    <input type="number" id="buildBudget" min="10000" max="500000" step="1000" value="60000">
+    <label>Режим</label>
+    <select id="buildMode">
+      <option value="new">Всё новое</option>
+      <option value="used">Всё б/у</option>
+      <option value="mixed">На свой выбор</option>
+    </select>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px;">
+      В режиме «На свой выбор» можно отдельно отметить, какие детали брать б/у.
+    </p>
+    <button class="primary-btn" onclick="runBuildPc()">Собрать</button>
+    <div id="buildResult"></div>
+  `;
+}
+function runBuildPc() {
+  const budget = parseInt(document.getElementById("buildBudget").value);
+  const mode = document.getElementById("buildMode").value;
+  const res = document.getElementById("buildResult");
+
+  const used = mode === "used";
+  const cpuBudget = budget * 0.25;
+  const cpu = cpus
+    .map(c => ({ ...c, effPrice: used ? Math.round(c.price * 0.65) : c.price }))
+    .filter(c => c.effPrice <= cpuBudget)
+    .sort((a,b) => b.score - a.score)[0] || cpus[0];
+
+  const mb = motherboards.find(m => m.socket === cpu.socket && cpu.ddr.includes(m.ddr)) || motherboards[0];
+  const ram = rams
+    .map(r => ({ ...r, effPrice: used ? Math.round(3000 + r.capacity * 150) : 3000 + r.capacity * 250 }))
+    .filter(r => r.ddr === mb.ddr && r.speed <= mb.maxSpeed && r.capacity * r.modules <= mb.maxGb && r.modules <= mb.slots)
+    .sort((a,b) => b.capacity - a.capacity)[0] || rams[0];
+
+  const usedMoney = cpu.effPrice + (used ? 8000 : 12000) + ram.effPrice;
+  const gpuBudget = Math.max(5000, budget - usedMoney - 8000);
+  const gpu = gpus
+    .map(g => ({ ...g, effPrice: used ? g.priceUsed : g.price }))
+    .filter(g => g.effPrice <= gpuBudget)
+    .sort((a,b) => b.score - a.score)[0] || gpus[0];
+
+  const recPsu = recommendedPSU(gpu.tdp);
+  const psu = psus.slice().sort((a,b) => Math.abs(a.watt - recPsu) - Math.abs(b.watt - recPsu))[0];
+  const storage = storages.find(s => s.type.includes("NVMe") && s.volume >= 1000) || storages[0];
+
+  const total = cpu.effPrice + (used ? 8000 : 12000) + ram.effPrice + gpu.effPrice + psu.watt * 8 + storage.price;
+  const overBudget = total > budget;
+
+  let html = `<h3 style="margin-top:16px;">🛠️ Сборка под ${budget.toLocaleString()} ₽</h3>`;
+  html += `<p style="font-size:13px;color:${overBudget ? "#f0c040" : "#7ee787"};">
+    Итого: <b>${total.toLocaleString()} ₽</b> ${overBudget ? "(чуть выше бюджета)" : "(в бюджете)"}</p>`;
+
+  html += `<div class="gpu-card"><h4>🧠 Процессор</h4>
+    ${cpu.brand} ${cpu.id} (${cpu.socket}, ${cpu.ddr.join("/")}) — ${cpu.effPrice.toLocaleString()} ₽</div>`;
+  html += `<div class="gpu-card"><h4>🔲 Материнская плата</h4>
+    ${mb.id} (${mb.socket}, ${mb.ddr}, ${mb.form}) — ~${used ? 8000 : 12000} ₽</div>`;
+  html += `<div class="gpu-card"><h4>⚡ Оперативная память</h4>
+    ${ram.id} — ${ram.effPrice.toLocaleString()} ₽</div>`;
+  html += `<div class="gpu-card"><h4>🎮 Видеокарта</h4>
+    [${gpu.series}] ${gpu.name} (${gpu.vram} ГБ, ${gpu.tdp} Вт) — ${gpu.effPrice.toLocaleString()} ₽</div>`;
+  html += `<div class="gpu-card"><h4>🔌 Блок питания</h4>
+    ${psu.name} — ${psu.watt} Вт (рекомендовано от ${recPsu} Вт) — ~${psu.watt * 8} ₽</div>`;
+  html += `<div class="gpu-card"><h4>💾 Накопитель</h4>
+    ${storage.name} (${storage.type}, ${storage.volume} ГБ) — ${storage.price.toLocaleString()} ₽</div>`;
+
+  const warns = [];
+  if (gpu.length > 300) warns.push(`Видеокарта длинная (${gpu.length} мм) — проверь корпус.`);
+  if (gpu.tdp >= 250) warns.push("Мощная карта — нужен качественный БП.");
+  if (ram.capacity * ram.modules < 16) warns.push("Памяти меньше 16 ГБ — для современных игр может не хватить.");
+  if (warns.length) html += `<div class="result-box warn" style="display:block;"><ul>` + warns.map(w=>`<li>${w}</li>`).join("") + `</ul></div>`;
+
+  res.innerHTML = html;
+  res.className = "result-box ok";
+  sfx.success();
+}
+
+// ============================================================
+// ================== 13. СЛОВАРЬ =============================
+// ============================================================
+const dictionary = [
+  ["Сокет","Разъём на материнской плате, куда вставляется процессор. Должен совпадать у CPU и платы."],
+  ["TDP","Тепловыделение (и энергопотребление) компонента в ваттах. По нему считают нужный БП и кулер."],
+  ["VRAM","Видеопамять. Чем больше — тем лучше для высоких разрешений и текстур."],
+  ["DDR4 / DDR5","Поколения оперативной памяти. Физически несовместимы между собой."],
+  ["PCIe","Шина для видеокарт, SSD и других плат. Обратно совместима между поколениями."],
+  ["Чипсет","Набор микросхем платы, определяющий её возможности (разгон, количество портов)."],
+  ["BIOS / UEFI","Прошивка платы. Иногда для нового CPU требуется обновление BIOS."],
+  ["Разгон","Повышение частоты выше заводской. Требует хорошего охлаждения и БП."],
+  ["Thermal throttling","Снижение частоты при перегреве, чтобы защитить чип."],
+  ["Bottleneck","Узкое место: один компонент не даёт раскрыться другому."],
+  ["80 PLUS","Сертификат КПД блока питания (White, Bronze, Gold и т.д.)."],
+  ["12VHPWR / 12V-2x6","Новый разъём питания для мощных видеокарт NVIDIA."],
+  ["XMP / EXPO","Профиль разгона оперативной памяти, включается в BIOS."],
+  ["SSD / HDD","Твердотельный накопитель (быстрый) и жёсткий диск (ёмкий, но медленный)."],
+  ["NVMe","Протокол для быстрых M.2 SSD."],
+  ["TBW","Ресурс SSD в терабайтах записанных данных."],
+  ["Fast IPS","Улучшенная IPS-матрица с высокой герцовкой и быстрым откликом."],
+  ["OLED","Матрица с идеальным чёрным и мгновенным откликом, но дороже и с риском выгорания."],
+  ["Мат. плата ATX / mATX / ITX","Форм-факторы плат и корпусов. Большая плата не влезет в маленький корпус."],
+  ["Референс / нереференс","Эталонная и партнёрская (с другим охлаждением) версии видеокарты."]
+];
+function openDictionary() {
+  document.getElementById("wsTitle").textContent = "Словарь компьютерщика";
+  const c = document.getElementById("wsContent");
+  let html = `<div class="term-list">`;
+  dictionary.forEach(([term, def]) => {
+    html += `<div class="term"><b>${term}</b>${def}</div>`;
+  });
+  html += `</div>`;
+  c.innerHTML = html;
+}
+
+// ============================================================
+// ================== 14. МИФЫ О ПК ===========================
+// ============================================================
+const myths = [
+  ["Чем больше ядер, тем лучше в играх","В играх важнее частота и кэш. 6 быстрых ядер часто лучше 12 медленных."],
+  ["DDR5 всегда быстрее DDR4","В играх разница не всегда велика, а цена DDR5 выше. DDR4-3600 может быть выгоднее."],
+  ["БП на 1000 Вт нужен всем","Мощность берут по потреблению системы с запасом 20–30%. Для средней сборки хватает 550–650 Вт."],
+  ["Чем больше VRAM, тем быстрее карта","VRAM важна для текстур и высоких разрешений, но скорость определяет чип."],
+  ["Разгон всегда даёт много FPS","Прирост обычно 5–15%, а требования к охлаждению и БП растут."],
+  ["Дешёвый БП — норм","Плохой БП может вывести из строя всю сборку. Экономить на нём опасно."],
+  ["Нужно менять всю сборку для апгрейда","Часто достаточно заменить GPU или добавить RAM."],
+  ["Больше герцовка — всегда лучше","Для сюжетных игр 144 Гц достаточно, 240+ нужны в киберспорте."],
+  ["Чем больше кулеров, тем тише","Шум зависит от оборотов и качества вентиляторов, а не только от количества."],
+  ["SSD не влияет на FPS","Влияет на загрузку уровней и подгрузку текстур, но не на сам FPS."]
+];
+function openMyths() {
+  document.getElementById("wsTitle").textContent = "Мифы о ПК";
+  const c = document.getElementById("wsContent");
+  let html = `<div class="myth-list">`;
+  myths.forEach(([m, truth]) => {
+    html += `<div class="myth"><b>Миф: ${m}</b>${truth}</div>`;
+  });
+  html += `</div>`;
+  c.innerHTML = html;
+}
+
+// ============================================================
+// ================== СТАРТ ====================================
+// ============================================================
+check();
+</script>
+
+</body>
+</html>
