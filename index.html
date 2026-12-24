@@ -7,26 +7,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #030a1a;
-    --accent: #3b82f6;
-    --accent-soft: #60a5fa;
-    --accent-deep: #1d4ed8;
-    --text: #ffffff;
-    --muted: #9bb7e0;
-    --card-bg: #0b162c;
-    --card-border: #233a63;
+    --bg: #030a1a; --accent: #3b82f6; --accent-soft: #60a5fa; --accent-deep: #1d4ed8;
+    --text: #ffffff; --muted: #9bb7e0; --card-bg: #0b162c; --card-border: #233a63;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Montserrat', Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
+    background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden;
     transition: background 0.4s;
   }
-
-  /* Цветовые темы (только акцент, фон остаётся тёмным) */
   body.color-blue   { --accent:#3b82f6; --accent-soft:#60a5fa; --accent-deep:#1d4ed8; --card-border:#1e3a5f; }
   body.color-violet { --accent:#8b5cf6; --accent-soft:#a78bfa; --accent-deep:#6d28d9; --card-border:#3d2d6b; }
   body.color-green  { --accent:#22c55e; --accent-soft:#4ade80; --accent-deep:#15803d; --card-border:#1f523a; }
@@ -44,12 +33,10 @@
     transition: background 0.4s;
   }
 
-  /* ===== ИНТРО ===== */
   #intro {
     position: relative; z-index: 2; min-height: 100vh; padding: 28px 4vw;
     display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: auto 1fr auto auto; gap: 10px;
-    transition: opacity 0.6s ease, transform 0.6s ease;
-    overflow: hidden;
+    transition: opacity 0.6s ease, transform 0.6s ease; overflow: hidden;
   }
   #intro.hidden { opacity: 0; transform: scale(0.97); pointer-events: none; position: absolute; inset: 0; visibility: hidden; }
 
@@ -59,26 +46,10 @@
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-soft) 55%, transparent), transparent);
     animation: lineMove 8s linear infinite;
   }
-  @keyframes lineMove {
-    0% { transform: translateX(-100%); opacity: 0; }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { transform: translateX(100vw); opacity: 0; }
-  }
-  .spark {
-    position: absolute; width: 4px; height: 4px; border-radius: 50%;
-    background: var(--accent-soft);
-    box-shadow: 0 0 10px var(--accent);
-    animation: sparkFloat 6s ease-in-out infinite;
-  }
-  @keyframes sparkFloat {
-    0%,100% { transform: translateY(0) scale(1); opacity: 0.4; }
-    50% { transform: translateY(-20px) scale(1.6); opacity: 1; }
-  }
-  .chip-outline {
-    position: absolute; border: 1px solid color-mix(in srgb, var(--accent-soft) 25%, transparent);
-    border-radius: 8px;
-  }
+  @keyframes lineMove { 0%{transform:translateX(-100%);opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateX(100vw);opacity:0} }
+  .spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-soft); box-shadow: 0 0 10px var(--accent); animation: sparkFloat 6s ease-in-out infinite; }
+  @keyframes sparkFloat { 0%,100%{transform:translateY(0) scale(1);opacity:.4} 50%{transform:translateY(-20px) scale(1.6);opacity:1} }
+  .chip-outline { position: absolute; border: 1px solid color-mix(in srgb, var(--accent-soft) 25%, transparent); border-radius: 8px; }
   .dot-grid {
     position: absolute; inset: 0;
     background-image: radial-gradient(color-mix(in srgb, var(--accent-soft) 18%, transparent) 1px, transparent 1px);
@@ -87,12 +58,7 @@
     -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.8), transparent 80%);
   }
 
-  .title {
-    position: relative; z-index: 2; grid-column: 1; grid-row: 1;
-    font-size: clamp(34px, 6vw, 78px); font-weight: 900; letter-spacing: -1px; line-height: 1;
-    text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 90%, transparent);
-    align-self: start;
-  }
+  .title { position: relative; z-index: 2; grid-column: 1; grid-row: 1; font-size: clamp(34px, 6vw, 78px); font-weight: 900; letter-spacing: -1px; line-height: 1; text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 90%, transparent); align-self: start; }
 
   .gpu-wrap { position: relative; z-index: 2; grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; }
   .gpu-glow {
@@ -106,8 +72,7 @@
     position: relative; width: min(900px, 92%); aspect-ratio: 16/6;
     background: linear-gradient(135deg,#121b30,#0a1020 60%,#1b2a4a);
     border-radius: 26px; border: 3px solid color-mix(in srgb, var(--accent-soft) 75%, transparent);
-    box-shadow: 0 0 80px color-mix(in srgb, var(--accent) 60%, transparent),
-                inset 0 0 50px color-mix(in srgb, var(--accent) 18%, transparent);
+    box-shadow: 0 0 80px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 0 50px color-mix(in srgb, var(--accent) 18%, transparent);
     display: flex; align-items: center; justify-content: space-evenly;
     transform: rotate(-8deg); animation: floatGPU 5s ease-in-out infinite; overflow: hidden;
   }
@@ -130,27 +95,17 @@
   @keyframes spinFan { from{transform:rotate(0)} to{transform:rotate(360deg)} }
 
   .slogan {
-    position: relative; z-index: 2; grid-column: 1; grid-row: 3;
-    font-size: clamp(26px, 4.2vw, 52px); font-weight: 900; line-height: 1.08;
-    text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 90%, transparent);
+    position: relative; z-index: 2; grid-column: 1; grid-row: 3; font-size: clamp(26px, 4.2vw, 52px); font-weight: 900;
+    line-height: 1.08; text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 90%, transparent);
     align-self: center; margin-top: 6vh;
   }
   .slogan span { color: var(--accent-soft); }
 
-  /* Тексты о сайте и факты */
-  .about-text {
-    grid-column: 1 / span 2; grid-row: 4; z-index: 2;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-    margin-top: 12px;
-  }
+  .about-text { grid-column: 1 / span 2; grid-row: 4; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
   .info-card {
-    background: rgba(10, 20, 40, 0.62);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 14px 16px;
-    font-size: 13px; line-height: 1.45;
-    color: #dbeafe;
-    backdrop-filter: blur(4px);
+    background: rgba(10, 20, 40, 0.62); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 14px 16px; font-size: 13px; line-height: 1.45;
+    color: #dbeafe; backdrop-filter: blur(4px);
   }
   .info-card b { color: var(--accent-soft); display: block; margin-bottom: 4px; font-size: 13px; }
 
@@ -165,7 +120,6 @@
   #startBtn:hover { filter: brightness(1.12); box-shadow: 0 14px 65px var(--accent); }
   @keyframes nudge { 0%,100%{transform:translateX(0)} 50%{transform:translateX(16px)} }
 
-  /* ===== НАСТРОЙКИ ===== */
   .settings-btn {
     position: fixed; top: 20px; right: 20px; z-index: 30; width: 50px; height: 50px; border-radius: 50%;
     border: 1px solid rgba(255,255,255,0.3); background: rgba(10,20,40,0.75); color: #fff; font-size: 22px;
@@ -199,7 +153,6 @@
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.3s; }
   .switch.on::after { transform: translateX(20px); }
 
-  /* ===== ХАБ ===== */
   #hub { position: relative; z-index: 2; display: none; min-height: 100vh; padding: 60px 3vw 40px; }
   #hub.visible { display: block; animation: fadeIn 0.5s ease; }
   @keyframes fadeIn { from{opacity:0} to{opacity:1} }
@@ -375,6 +328,8 @@
 <div id="hub">
   <div class="hub-title">Исследуйте мир компьютера</div>
   <div class="tiles" id="hubTiles">
+    <!-- 1. Собрать ПК — ПЕРВАЯ -->
+    <div class="tile" onclick="openSection('buildPc')"><div class="icon">🛠️</div><div class="tlabel">Собрать ПК</div></div>
     <div class="tile" onclick="openSection('compat')"><div class="icon">🧩</div><div class="tlabel">Совместимость</div></div>
     <div class="tile" onclick="openSection('gpuPick')"><div class="icon">🎯</div><div class="tlabel">Подбор видеокарты</div></div>
     <div class="tile" onclick="openSection('gpuCompare')"><div class="icon">🎮</div><div class="tlabel">Сравнение видеокарт</div></div>
@@ -386,9 +341,12 @@
     <div class="tile" onclick="openSection('storage')"><div class="icon">💾</div><div class="tlabel">SSD / HDD</div></div>
     <div class="tile" onclick="openSection('fpsCalc')"><div class="icon">📊</div><div class="tlabel">Калькулятор FPS</div></div>
     <div class="tile" onclick="openSection('upgrade')"><div class="icon">🔧</div><div class="tlabel">Что апгрейдить?</div></div>
-    <div class="tile" onclick="openSection('buildPc')"><div class="icon">🛠️</div><div class="tlabel">Собрать ПК</div></div>
     <div class="tile" onclick="openSection('dictionary')"><div class="icon">📖</div><div class="tlabel">Словарь</div></div>
     <div class="tile" onclick="openSection('myths')"><div class="icon">💡</div><div class="tlabel">Мифы о ПК</div></div>
+    <!-- Купить в DNS -->
+    <a class="tile" href="https://www.dns-shop.ru/" target="_blank" style="text-decoration:none;">
+      <div class="icon">🛒</div><div class="tlabel">Купить в DNS</div>
+    </a>
   </div>
 
   <div id="workspace">
