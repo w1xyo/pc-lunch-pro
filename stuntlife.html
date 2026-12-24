@@ -1,0 +1,720 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StuntLife</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #2a0018; --bg2: #7a0035; --accent: #ff2e88; --accent-soft: #ff7ab8; --text: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    color: var(--text); min-height: 100vh; overflow-x: hidden;
+    transition: background 0.6s;
+    background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  }
+  body.bg-malinovyy { --bg1:#2a0018; --bg2:#7a0035; --accent:#ff2e88; --accent-soft:#ff7ab8; }
+  body.bg-space     { --bg1:#050014; --bg2:#1a0a4a; --accent:#8b5cf6; --accent-soft:#c4b5fd; }
+  body.bg-day       { --bg1:#4facfe; --bg2:#00c6ff; --accent:#0077ff; --accent-soft:#7dd3fc; }
+  body.bg-night     { --bg1:#020617; --bg2:#0f172a; --accent:#38bdf8; --accent-soft:#7dd3fc; }
+  body.bg-orange    { --bg1:#4a1500; --bg2:#d9480f; --accent:#ff7a00; --accent-soft:#ffb066; }
+
+  body.bg-space::before, body.bg-night::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+                      radial-gradient(1px 1px at 70% 60%, #fff, transparent),
+                      radial-gradient(1.5px 1.5px at 40% 80%, #fff, transparent),
+                      radial-gradient(1px 1px at 85% 20%, #fff, transparent),
+                      radial-gradient(1px 1px at 55% 45%, #fff, transparent);
+    opacity: 0.7;
+  }
+
+  .screen {
+    position: relative; z-index: 2; min-height: 100vh;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 20px;
+  }
+  .screen.active { display: flex; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .logo {
+    font-size: clamp(44px, 9vw, 96px); font-weight: 900; letter-spacing: -2px;
+    text-shadow: 0 0 40px var(--accent), 0 0 80px var(--accent); margin-bottom: 10px;
+  }
+  .subtitle { color: var(--accent-soft); font-size: 15px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 40px; }
+
+  .btn {
+    display: block; width: min(340px, 86vw); padding: 18px; margin: 8px 0;
+    border: none; border-radius: 16px; font-family: 'Montserrat', sans-serif;
+    font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #fff;
+    background: linear-gradient(135deg, var(--accent), #6d28d9);
+    box-shadow: 0 8px 30px rgba(255,46,136,0.45); cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+  }
+  .btn:hover { transform: scale(1.04); filter: brightness(1.12); }
+  .btn.secondary { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); box-shadow: none; }
+  .btn.small { font-size: 15px; padding: 12px; width: min(260px, 80vw); }
+
+  .menu-rider {
+    position: relative; width: 100%; max-width: 420px; height: 110px;
+    margin-bottom: 30px; overflow: hidden; border-radius: 16px;
+    background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.15);
+  }
+  .road-line {
+    position: absolute; top: 50%; left: 0; width: 200%; height: 6px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.5) 0 30px, transparent 30px 60px);
+    transform: translateY(-50%); animation: roadMove 0.6s linear infinite;
+  }
+  @keyframes roadMove { from{transform:translate(-30px,-50%)} to{transform:translate(0,-50%)} }
+  .rider { position: absolute; left: 50%; top: 50%; width: 44px; height: 70px; transform: translate(-50%, -50%); animation: riderBob 0.5s ease-in-out infinite; }
+  @keyframes riderBob { 0%,100%{transform:translate(-50%,-50%)} 50%{transform:translate(-50%,-56%)} }
+  .rider .head { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; background: #ffd7a8; }
+  .rider .body { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 16px; height: 26px; border-radius: 8px; background: var(--accent); }
+  .rider .scooter { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 30px; height: 5px; border-radius: 3px; background: #ddd; }
+  .rider .wheel { position: absolute; bottom: -3px; width: 9px; height: 9px; border-radius: 50%; background: #333; border: 2px solid #999; }
+  .rider .wheel.front { right: 2px; }
+  .rider .wheel.back { left: 2px; }
+
+  .transport-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: min(900px, 94vw); margin-top: 20px; }
+  .transport-card {
+    background: rgba(0,0,0,0.35); border: 2px solid rgba(255,255,255,0.15); border-radius: 20px;
+    padding: 24px 16px; text-align: center; cursor: pointer;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .transport-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 0 26px rgba(255,46,136,0.4); }
+  .transport-card .ticon { font-size: 46px; margin-bottom: 10px; }
+  .transport-card .tname { font-size: 17px; font-weight: 900; margin-bottom: 8px; }
+  .transport-card .tstats { font-size: 12px; color: var(--accent-soft); line-height: 1.6; }
+
+  .settings-panel { width: min(520px, 92vw); background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.18); border-radius: 22px; padding: 26px; }
+  .settings-panel h2 { text-align: center; margin-bottom: 22px; font-size: 26px; color: var(--accent-soft); }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; font-size: 15px; }
+  .switch { position: relative; width: 52px; height: 28px; background: #333; border-radius: 14px; cursor: pointer; transition: background 0.3s; }
+  .switch.on { background: var(--accent); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.3s; }
+  .switch.on::after { transform: translateX(24px); }
+
+  .bg-options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .bg-opt { width: 44px; height: 44px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s, border-color 0.2s; }
+  .bg-opt:hover { transform: scale(1.1); }
+  .bg-opt.active { border-color: #fff; }
+  .bg-opt.malinovyy { background: linear-gradient(160deg,#2a0018,#7a0035); }
+  .bg-opt.space     { background: linear-gradient(160deg,#050014,#1a0a4a); }
+  .bg-opt.day       { background: linear-gradient(160deg,#4facfe,#00c6ff); }
+  .bg-opt.night     { background: linear-gradient(160deg,#020617,#0f172a); }
+  .bg-opt.orange    { background: linear-gradient(160deg,#4a1500,#d9480f); }
+
+  .back-btn { margin-top: 22px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); }
+  .placeholder { text-align: center; font-size: 18px; color: var(--accent-soft); max-width: 520px; line-height: 1.6; }
+
+  #gameScreen.active { display: flex; padding: 0; justify-content: flex-start; }
+  #gameCanvasWrap { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; }
+  #hud {
+    position: fixed; top: 16px; left: 16px; z-index: 5;
+    display: flex; flex-direction: column; gap: 6px;
+    font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  }
+  #hud .speed { font-size: 28px; color: #fff; }
+  #hud .score { font-size: 18px; color: var(--accent-soft); }
+  #hud .stunt-state { font-size: 14px; color: #f0c040; }
+  #hud .keys-hint { font-size: 12px; color: #9bb7e0; margin-top: 6px; }
+
+  #controls {
+    position: fixed; bottom: 20px; left: 0; right: 0; z-index: 6;
+    display: flex; justify-content: space-between; padding: 0 16px;
+    pointer-events: none;
+  }
+  .ctrl-group { display: flex; gap: 10px; pointer-events: auto; }
+  .ctrl-btn {
+    width: 76px; height: 76px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.4);
+    background: rgba(0,0,0,0.45);
+    color: #fff; font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 900;
+    cursor: pointer; user-select: none;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    backdrop-filter: blur(4px);
+    transition: transform 0.1s, background 0.2s;
+  }
+  .ctrl-btn:active { transform: scale(0.92); background: var(--accent); }
+  .ctrl-btn.gas { border-color: #22c55e; }
+  .ctrl-btn.brake { border-color: #ef4444; }
+  .ctrl-btn.stunt { border-color: #f0c040; }
+  .ctrl-btn.jump { border-color: #60a5fa; }
+
+  #backToMenu {
+    position: fixed; top: 16px; right: 16px; z-index: 7;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(0,0,0,0.5); color: #fff; font-size: 18px;
+    cursor: pointer;
+  }
+  #loadError {
+    position: fixed; inset: 0; z-index: 20;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.85); padding: 30px; text-align: center;
+    font-size: 16px; line-height: 1.6;
+  }
+  #loadError.visible { display: flex; }
+
+  @media (max-width: 760px) {
+    .ctrl-btn { width: 64px; height: 64px; font-size: 10px; }
+    #hud .speed { font-size: 22px; }
+  }
+</style>
+</head>
+<body class="bg-malinovyy">
+
+<div class="screen active" id="menuScreen">
+  <div class="menu-rider">
+    <div class="road-line"></div>
+    <div class="rider">
+      <div class="head"></div><div class="body"></div>
+      <div class="scooter"></div><div class="wheel back"></div><div class="wheel front"></div>
+    </div>
+  </div>
+  <div class="logo">StuntLife</div>
+  <div class="subtitle">Стант на самокате и не только</div>
+  <button class="btn" onclick="showScreen('transportScreen')">ИГРАТЬ</button>
+  <button class="btn secondary" onclick="showScreen('settingsScreen')">НАСТРОЙКИ</button>
+</div>
+
+<div class="screen" id="transportScreen">
+  <div class="logo" style="font-size:clamp(28px,5vw,48px);">Выбери транспорт</div>
+  <div class="transport-grid">
+    <div class="transport-card" onclick="chooseTransport('pitbike')">
+      <div class="ticon">🏍️</div><div class="tname">Питбайк</div>
+      <div class="tstats">Стант: ЛЕГКО<br>Прыжок: нет<br>Скорость: высокая</div>
+    </div>
+    <div class="transport-card" onclick="chooseTransport('mtb')">
+      <div class="ticon">🚵</div><div class="tname">Горный велосипед</div>
+      <div class="tstats">Стант: ЛЕГКО<br>Прыжок: есть<br>Скорость: средняя</div>
+    </div>
+    <div class="transport-card" onclick="chooseTransport('scooter')">
+      <div class="ticon">🛴</div><div class="tname">Электросамокат</div>
+      <div class="tstats">Стант: СЛОЖНО<br>Прыжок: нет<br>Скорость: высокая</div>
+    </div>
+    <div class="transport-card" onclick="chooseTransport('bmx')">
+      <div class="ticon">🚲</div><div class="tname">BMX</div>
+      <div class="tstats">Стант: ОЧЕНЬ СЛОЖНО<br>Прыжок: есть<br>Скорость: средняя</div>
+    </div>
+  </div>
+  <button class="btn secondary small back-btn" onclick="showScreen('menuScreen')">← Назад</button>
+</div>
+
+<div class="screen" id="settingsScreen">
+  <div class="settings-panel">
+    <h2>Настройки</h2>
+    <div class="setting-row">
+      <span>Звук (газ / колёса)</span>
+      <div class="switch on" id="soundSwitch" onclick="toggleSound()"></div>
+    </div>
+    <div class="setting-row">
+      <span>Единицы скорости</span>
+      <button class="btn small" style="width:auto;margin:0;" id="speedUnitBtn" onclick="toggleSpeedUnit()">км/ч</button>
+    </div>
+    <div class="setting-row" style="display:block;">
+      <span style="display:block;margin-bottom:10px;">Фон</span>
+      <div class="bg-options">
+        <div class="bg-opt malinovyy active" data-bg="malinovyy" onclick="setBg('malinovyy')"></div>
+        <div class="bg-opt space" data-bg="space" onclick="setBg('space')"></div>
+        <div class="bg-opt day" data-bg="day" onclick="setBg('day')"></div>
+        <div class="bg-opt night" data-bg="night" onclick="setBg('night')"></div>
+        <div class="bg-opt orange" data-bg="orange" onclick="setBg('orange')"></div>
+      </div>
+    </div>
+    <button class="btn secondary back-btn" onclick="showScreen('menuScreen')">← Назад</button>
+  </div>
+</div>
+
+<div class="screen" id="gameScreen">
+  <div id="gameCanvasWrap"></div>
+  <div id="hud">
+    <div class="speed" id="hudSpeed">0 км/ч</div>
+    <div class="score" id="hudScore">Очки: 0</div>
+    <div class="stunt-state" id="hudStunt"></div>
+    <div class="keys-hint">A — тормоз • D — газ/стант • W — выдернуть • Пробел — прыжок</div>
+  </div>
+  <button id="backToMenu" onclick="exitGame()">✕</button>
+  <div id="controls">
+    <div class="ctrl-group">
+      <div class="ctrl-btn brake" id="btnBrake">ТОРМОЗ</div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-btn stunt" id="btnStunt">СТАНТ</div>
+      <div class="ctrl-btn jump" id="btnJump">ПРЫЖОК</div>
+      <div class="ctrl-btn gas" id="btnGas">ГАЗ</div>
+    </div>
+  </div>
+  <div id="loadError">Не удалось загрузить 3D-движок (Three.js). Проверь интернет или открой файл в другом браузере.</div>
+</div>
+
+<script>
+function loadThree(callback) {
+  if (window.THREE) return callback(true);
+  const urls = [
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+    "https://unpkg.com/three@0.128.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+  ];
+  let idx = 0;
+  function tryNext() {
+    if (idx >= urls.length) return callback(false);
+    const s = document.createElement("script");
+    s.src = urls[idx++];
+    s.onload = () => callback(true);
+    s.onerror = () => tryNext();
+    document.head.appendChild(s);
+  }
+  tryNext();
+}
+
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch(e) { return def; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+};
+
+let state = {
+  sound: store.get("sl_sound", "true") !== "false",
+  unit: store.get("sl_unit", "kmh"),
+  bg: store.get("sl_bg", "malinovyy"),
+  transport: null
+};
+
+const transports = {
+  pitbike: {
+    name: "Питбайк", icon: "🏍️", maxSpeed: 32, accel: 14, brake: 18,
+    canJump: false, stuntMode: "gas", balanceBase: 0.9, scoreRate: 14, difficulty: "ЛЕГКО"
+  },
+  mtb: {
+    name: "Горный велосипед", icon: "🚵", maxSpeed: 22, accel: 10, brake: 16,
+    canJump: true, jumpPower: 9.5, stuntMode: "hold", balanceBase: 0.72, scoreRate: 11, difficulty: "ЛЕГКО"
+  },
+  scooter: {
+    name: "Электросамокат", icon: "🛴", maxSpeed: 28, accel: 13, brake: 20,
+    canJump: false, stuntMode: "hop", balanceBase: 0.28, scoreRate: 16, difficulty: "СЛОЖНО"
+  },
+  bmx: {
+    name: "BMX", icon: "🚲", maxSpeed: 20, accel: 9.5, brake: 16,
+    canJump: true, jumpPower: 10.5, stuntMode: "hold", balanceBase: 0.16, scoreRate: 18, difficulty: "ОЧЕНЬ СЛОЖНО"
+  }
+};
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  playClick();
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  document.getElementById("soundSwitch").classList.toggle("on", state.sound);
+  store.set("sl_sound", state.sound);
+  if (!state.sound) stopEngineSound(); else if (state.transport) startEngineSound();
+  playClick();
+}
+
+function toggleSpeedUnit() {
+  state.unit = state.unit === "kmh" ? "mph" : "kmh";
+  document.getElementById("speedUnitBtn").textContent = state.unit === "kmh" ? "км/ч" : "миль/ч";
+  store.set("sl_unit", state.unit);
+  playClick();
+}
+
+function setBg(name) {
+  state.bg = name;
+  ["malinovyy","space","day","night","orange"].forEach(n => document.body.classList.remove("bg-" + n));
+  document.body.classList.add("bg-" + name);
+  document.querySelectorAll(".bg-opt").forEach(el => el.classList.toggle("active", el.dataset.bg === name));
+  store.set("sl_bg", name);
+  if (game.scene) applySceneBg();
+  playClick();
+}
+
+["malinovyy","space","day","night","orange"].forEach(n => document.body.classList.remove("bg-" + n));
+document.body.classList.add("bg-" + state.bg);
+document.getElementById("speedUnitBtn").textContent = state.unit === "kmh" ? "км/ч" : "миль/ч";
+if (!state.sound) document.getElementById("soundSwitch").classList.remove("on");
+document.querySelectorAll(".bg-opt").forEach(el => el.classList.toggle("active", el.dataset.bg === state.bg));
+
+let audioCtx = null, engineOsc = null, engineGain = null;
+
+function ensureAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function playClick() {
+  if (!state.sound) return;
+  ensureAudio(); if (!audioCtx) return;
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = "triangle"; osc.frequency.value = 520;
+  g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+}
+function startEngineSound() {
+  if (!state.sound) return;
+  ensureAudio(); if (!audioCtx || engineOsc) return;
+  engineGain = audioCtx.createGain(); engineGain.gain.value = 0.02; engineGain.connect(audioCtx.destination);
+  engineOsc = audioCtx.createOscillator(); engineOsc.type = "sawtooth"; engineOsc.frequency.value = 55;
+  engineOsc.connect(engineGain); engineOsc.start();
+}
+function setEngineSpeed(f) {
+  if (!engineOsc) return;
+  engineOsc.frequency.value = 48 + f * 170;
+  engineGain.gain.value = 0.008 + f * 0.04;
+}
+function stopEngineSound() {
+  if (engineOsc) { try { engineOsc.stop(); } catch(e) {} engineOsc = null; }
+}
+
+const game = {
+  scene: null, camera: null, renderer: null, clock: null,
+  world: null, vehicle: null, rider: null,
+  started: false, running: false,
+  speed: 0, vy: 0, y: 0, grounded: true,
+  pitch: 0, stuntActive: false, stuntTime: 0,
+  score: 0, fallTimer: 0, keys: { gas:false, brake:false, stunt:false, jump:false },
+  stats: null, rafId: null, bgPlane: null,
+  bgColors: {
+    malinovyy: { top: 0xff2e88, bottom: 0x2a0018, fog: 0x7a0035 },
+    space:     { top: 0x1a0a4a, bottom: 0x050014, fog: 0x1a0a4a },
+    day:       { top: 0x00c6ff, bottom: 0x4facfe, fog: 0x7dd3fc },
+    night:     { top: 0x0f172a, bottom: 0x020617, fog: 0x0f172a },
+    orange:    { top: 0xff9a3d, bottom: 0x4a1500, fog: 0xd9480f }
+  }
+};
+
+function chooseTransport(key) {
+  state.transport = key;
+  startGame();
+}
+
+function startGame() {
+  showScreen("gameScreen");
+  loadThree(ok => {
+    if (!ok) {
+      document.getElementById("loadError").classList.add("visible");
+      return;
+    }
+    initThree();
+    const t = transports[state.transport];
+    game.stats = t;
+    game.speed = 0; game.y = 0; game.vy = 0; game.grounded = true;
+    game.pitch = 0; game.stuntActive = false; game.stuntTime = 0;
+    game.score = 0; game.fallTimer = 0; game.started = true; game.running = true;
+
+    document.getElementById("btnJump").style.display = t.canJump ? "flex" : "none";
+    document.getElementById("btnStunt").textContent =
+      t.stuntMode === "gas" ? "СТАНТ (ГАЗ)" :
+      t.stuntMode === "hop" ? "СТАНТ (ПОДСКОК)" : "ВЫДЕРНУТЬ";
+
+    startEngineSound();
+    game.clock.start();
+    game.rafId = requestAnimationFrame(loop);
+  });
+}
+
+function exitGame() {
+  game.running = false; game.started = false;
+  stopEngineSound();
+  if (game.rafId) cancelAnimationFrame(game.rafId);
+  showScreen("menuScreen");
+}
+
+function initThree() {
+  const wrap = document.getElementById("gameCanvasWrap");
+  wrap.innerHTML = "";
+  if (game.renderer) { game.renderer.dispose(); game.renderer = null; }
+
+  game.scene = new THREE.Scene();
+  game.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+  game.renderer = new THREE.WebGLRenderer({ antialias: true });
+  game.renderer.setSize(window.innerWidth, window.innerHeight);
+  game.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  wrap.appendChild(game.renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
+  game.scene.add(hemi);
+  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(5, 10, 7);
+  game.scene.add(dir);
+
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.9 });
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(1000, 1, 12), groundMat);
+  ground.position.set(0, -0.5, 0);
+  game.scene.add(ground);
+  game.world = ground;
+
+  for (let x = -100; x < 400; x += 10) {
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(3, 0.05, 0.4),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x333333 })
+    );
+    stripe.position.set(x, 0.02, 0);
+    game.scene.add(stripe);
+  }
+
+  for (let x = 30; x < 400; x += 55) {
+    const ramp = new THREE.Mesh(
+      new THREE.BoxGeometry(6, 0.3, 6),
+      new THREE.MeshStandardMaterial({ color: 0x374151 })
+    );
+    ramp.position.set(x, 0.6, 0);
+    ramp.rotation.z = -0.35;
+    game.scene.add(ramp);
+  }
+
+  game.vehicle = new THREE.Group();
+  const t = transports[state.transport];
+  const bodyColor = t.stuntMode === "gas" ? 0xff2e88 : 0x3b82f6;
+
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.6, 0.25, 0.4),
+    new THREE.MeshStandardMaterial({ color: bodyColor })
+  );
+  frame.position.y = 0.75;
+  game.vehicle.add(frame);
+
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+  const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.18, 16);
+  wheelGeo.rotateX(Math.PI / 2);
+
+  const wheelBack = new THREE.Mesh(wheelGeo, wheelMat);
+  wheelBack.position.set(-0.7, 0.38, 0);
+  game.vehicle.add(wheelBack);
+
+  const wheelFront = new THREE.Mesh(wheelGeo, wheelMat);
+  wheelFront.position.set(0.7, 0.38, 0);
+  game.vehicle.add(wheelFront);
+
+  game.rider = new THREE.Group();
+  const torso = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.18, 0.45, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffd7a8 })
+  );
+  torso.position.set(0, 1.25, 0);
+  game.rider.add(torso);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xffd7a8 })
+  );
+  head.position.set(0, 1.75, 0);
+  game.rider.add(head);
+
+  game.vehicle.add(game.rider);
+  game.vehicle.position.set(0, 0, 0);
+  game.scene.add(game.vehicle);
+
+  applySceneBg();
+
+  window.onresize = () => {
+    if (!game.renderer) return;
+    game.camera.aspect = window.innerWidth / window.innerHeight;
+    game.camera.updateProjectionMatrix();
+    game.renderer.setSize(window.innerWidth, window.innerHeight);
+  };
+
+  game.clock = new THREE.Clock();
+}
+
+function applySceneBg() {
+  if (!game.scene) return;
+  const c = game.bgColors[state.bg] || game.bgColors.malinovyy;
+  game.scene.background = new THREE.Color(c.bottom);
+  game.scene.fog = new THREE.Fog(c.fog, 30, 120);
+
+  if (game.bgPlane) game.scene.remove(game.bgPlane);
+  const geo = new THREE.PlaneGeometry(400, 120);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      topColor: { value: new THREE.Color(c.top) },
+      bottomColor: { value: new THREE.Color(c.bottom) }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 bottomColor;
+      varying vec2 vUv;
+      void main() {
+        gl_FragColor = vec4(mix(bottomColor, topColor, vUv.y), 1.0);
+      }
+    `,
+    depthWrite: false
+  });
+  game.bgPlane = new THREE.Mesh(geo, mat);
+  game.bgPlane.position.set(50, 30, -40);
+  game.scene.add(game.bgPlane);
+}
+
+function bindHold(el, key) {
+  const down = e => { e.preventDefault(); game.keys[key] = true; };
+  const up = e => { e.preventDefault(); game.keys[key] = false; };
+  el.addEventListener("mousedown", down);
+  el.addEventListener("touchstart", down, { passive: false });
+  el.addEventListener("mouseup", up);
+  el.addEventListener("mouseleave", up);
+  el.addEventListener("touchend", up);
+}
+bindHold(document.getElementById("btnGas"), "gas");
+bindHold(document.getElementById("btnBrake"), "brake");
+bindHold(document.getElementById("btnStunt"), "stunt");
+bindHold(document.getElementById("btnJump"), "jump");
+
+window.addEventListener("keydown", e => {
+  if (!game.running) return;
+  if (e.code === "KeyD" || e.code === "ArrowUp") game.keys.gas = true;
+  if (e.code === "KeyA" || e.code === "ArrowDown") game.keys.brake = true;
+  if (e.code === "KeyW" || e.code === "ArrowRight" || e.code === "ShiftLeft") game.keys.stunt = true;
+  if (e.code === "Space") { game.keys.jump = true; e.preventDefault(); }
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "KeyD" || e.code === "ArrowUp") game.keys.gas = false;
+  if (e.code === "KeyA" || e.code === "ArrowDown") game.keys.brake = false;
+  if (e.code === "KeyW" || e.code === "ArrowRight" || e.code === "ShiftLeft") game.keys.stunt = false;
+  if (e.code === "Space") game.keys.jump = false;
+});
+
+let hudTick = 0;
+function loop() {
+  if (!game.running) return;
+  const dt = Math.min(game.clock.getDelta(), 0.05);
+  const t = game.stats;
+
+  if (game.keys.gas && game.fallTimer <= 0) {
+    game.speed = Math.min(t.maxSpeed, game.speed + t.accel * dt);
+  } else if (game.keys.brake) {
+    const decel = t.brake * (0.4 + 0.6 * Math.min(1, game.speed / t.maxSpeed));
+    game.speed = Math.max(0, game.speed - decel * dt);
+  } else {
+    game.speed = Math.max(0, game.speed - 2.5 * dt);
+  }
+
+  if (t.canJump && game.keys.jump && game.grounded && game.fallTimer <= 0 && game.speed > 4) {
+    game.vy = t.jumpPower;
+    game.grounded = false;
+    game.keys.jump = false;
+  }
+
+  if (!game.grounded) {
+    game.vy -= 22 * dt;
+    game.y += game.vy * dt;
+    if (game.y <= 0) { game.y = 0; game.vy = 0; game.grounded = true; }
+  }
+
+  handleStunt(dt, t);
+
+  if (game.fallTimer > 0) {
+    game.fallTimer -= dt;
+    if (game.fallTimer <= 0) {
+      game.pitch = 0; game.stuntActive = false; game.speed = 0;
+    }
+  }
+
+  if (game.vehicle) {
+    game.vehicle.position.x += game.speed * dt;
+    game.vehicle.position.y = game.y;
+    game.vehicle.rotation.z = game.pitch;
+  }
+
+  if (game.camera && game.vehicle) {
+    const camX = game.vehicle.position.x - 6;
+    const camY = 3.2;
+    game.camera.position.lerp(new THREE.Vector3(camX, camY, 9), 0.08);
+    game.camera.lookAt(game.vehicle.position.x + 2, 1.2, 0);
+  }
+
+  setEngineSpeed(game.speed / t.maxSpeed);
+
+  hudTick += dt;
+  if (hudTick > 0.1) { hudTick = 0; updateHUD(); }
+
+  game.renderer.render(game.scene, game.camera);
+  game.rafId = requestAnimationFrame(loop);
+}
+
+function handleStunt(dt, t) {
+  const wantStunt = game.keys.stunt || (t.stuntMode === "gas" && game.keys.gas && game.speed > t.maxSpeed * 0.55);
+
+  if (game.fallTimer > 0) { game.stuntActive = false; return; }
+
+  if (t.stuntMode === "gas") {
+    if (wantStunt && game.grounded) {
+      game.stuntActive = true;
+      game.pitch = THREE.MathUtils.lerp(game.pitch, 0.55, 0.08);
+    } else if (game.keys.brake) {
+      game.stuntActive = false;
+      game.pitch = THREE.MathUtils.lerp(game.pitch, 0, 0.1);
+    }
+  }
+  else if (t.stuntMode === "hop") {
+    if (game.keys.stunt && game.grounded && !game.stuntActive) {
+      game.vy = 4.5; game.grounded = false; game.stuntActive = true;
+    }
+    if (game.stuntActive) {
+      if (game.keys.gas) game.pitch = THREE.MathUtils.lerp(game.pitch, 1.15, 0.05);
+      else {
+        game.pitch = THREE.MathUtils.lerp(game.pitch, 0, 0.06);
+        if (game.pitch < 0.1) game.stuntActive = false;
+      }
+      if (game.keys.brake) {
+        game.pitch = THREE.MathUtils.lerp(game.pitch, 0, 0.2);
+        game.stuntActive = false;
+      }
+      if (game.pitch > 1.0) { game.stuntTime += dt; game.score += t.scoreRate * dt; }
+      if (Math.random() < 0.06 * dt * 60 * (1 - t.balanceBase)) {
+        game.fallTimer = 0.8; game.stuntActive = false;
+      }
+    }
+  }
+  else if (t.stuntMode === "hold") {
+    if (wantStunt && game.grounded) game.stuntActive = true;
+    if (game.stuntActive) {
+      if (game.keys.stunt) game.pitch = THREE.MathUtils.lerp(game.pitch, 1.0, 0.05);
+      else {
+        game.pitch = THREE.MathUtils.lerp(game.pitch, 0, 0.06);
+        if (game.pitch < 0.12) game.stuntActive = false;
+      }
+      if (game.keys.brake) {
+        game.pitch = THREE.MathUtils.lerp(game.pitch, 0, 0.2);
+        game.stuntActive = false;
+      }
+      if (game.pitch > 0.85) { game.stuntTime += dt; game.score += t.scoreRate * dt; }
+      const failChance = (1 - t.balanceBase) * 0.045;
+      if (Math.random() < failChance) { game.fallTimer = 1.0; game.stuntActive = false; }
+    }
+  }
+}
+
+function updateHUD() {
+  const t = game.stats;
+  if (!t) return;
+  let spd = game.speed * 3.6;
+  if (state.unit === "mph") spd *= 0.621371;
+  const unitLabel = state.unit === "kmh" ? "км/ч" : "миль/ч";
+  document.getElementById("hudSpeed").textContent = `${Math.round(spd)} ${unitLabel}`;
+  document.getElementById("hudScore").textContent = `Очки: ${Math.floor(game.score)}`;
+
+  const st = document.getElementById("hudStunt");
+  if (game.fallTimer > 0) st.textContent = "💥 Упал!";
+  else if (game.stuntActive) st.textContent = game.pitch > 0.9 ? "🔥 12 O'CLOCK!" : "⚡ Стант...";
+  else st.textContent = `Сложность: ${t.difficulty}`;
+}
+
+window.addEventListener("load", () => {
+  document.addEventListener("pointerdown", ensureAudio, { once: true });
+});
+</script>
+</body>
+</html>

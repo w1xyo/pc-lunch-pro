@@ -1,0 +1,682 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZCP4</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --accent: #ff7a00; --accent-soft: #ffb066; --text: #ffffff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: #0a0a12; color: var(--text);
+    min-height: 100vh; overflow: hidden;
+  }
+  .screen {
+    position: fixed; inset: 0;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px; z-index: 10;
+  }
+  .screen.active { display: flex; }
+
+  #menuScreen {
+    background: linear-gradient(180deg, #ff7a00 0%, #4a1500 55%, #0a0a12 100%);
+    transition: background 0.6s;
+  }
+  body.night #menuScreen {
+    background: linear-gradient(180deg, #0b1030 0%, #05070f 55%, #000000 100%);
+  }
+  #menuCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .menu-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .logo {
+    font-size: clamp(64px, 14vw, 150px); font-weight: 900;
+    letter-spacing: -4px;
+    text-shadow: 0 0 40px rgba(255,122,0,0.9), 0 4px 0 rgba(0,0,0,0.4);
+    margin-bottom: 6px; line-height: 1;
+  }
+  .subtitle {
+    font-size: 14px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--accent-soft); margin-bottom: 34px;
+  }
+  .btn {
+    display: block; width: min(320px, 84vw); padding: 16px; margin: 7px 0;
+    border: none; border-radius: 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 19px; font-weight: 900; letter-spacing: 2px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), #b33c00);
+    box-shadow: 0 8px 26px rgba(255,122,0,0.45);
+    cursor: pointer; transition: transform 0.15s, filter 0.15s;
+  }
+  .btn:hover { transform: scale(1.04); filter: brightness(1.12); }
+  .btn.secondary {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: none;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .panel {
+    width: min(520px, 92vw);
+    background: rgba(10,10,20,0.92);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 22px; padding: 26px;
+  }
+  .panel h2 { text-align: center; margin-bottom: 22px; color: var(--accent-soft); font-size: 26px; }
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; font-size: 15px;
+  }
+  .switch {
+    position: relative; width: 52px; height: 28px;
+    background: #333; border-radius: 14px; cursor: pointer;
+    transition: background 0.3s;
+  }
+  .switch.on { background: var(--accent); }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; transition: transform 0.3s;
+  }
+  .switch.on::after { transform: translateX(24px); }
+
+  .sky-options { display: flex; gap: 12px; }
+  .sky-opt {
+    flex: 1; padding: 12px; border-radius: 12px;
+    border: 2px solid transparent; cursor: pointer;
+    text-align: center; font-size: 13px; font-weight: 700;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .sky-opt:hover { transform: scale(1.03); }
+  .sky-opt.active { border-color: #fff; }
+  .sky-opt.orange { background: linear-gradient(180deg,#ff7a00,#4a1500); }
+  .sky-opt.night  { background: linear-gradient(180deg,#0b1030,#05070f); }
+
+  .train-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px; width: min(920px, 94vw); margin-top: 16px;
+  }
+  .train-card {
+    background: rgba(0,0,0,0.55);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 18px; padding: 20px 14px;
+    text-align: center; cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .train-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 0 22px rgba(255,122,0,0.4); }
+  .train-card.locked { opacity: 0.55; cursor: not-allowed; }
+  .train-card.golden { border-color: #ffd700; box-shadow: 0 0 20px rgba(255,215,0,0.35); }
+  .train-card .tname { font-size: 17px; font-weight: 900; margin-bottom: 8px; }
+  .train-card .tinfo { font-size: 12px; color: var(--accent-soft); line-height: 1.6; }
+
+  .coin-bar {
+    margin: 12px 0 4px; font-size: 16px; font-weight: 900;
+    color: #ffd700; text-shadow: 0 0 12px rgba(255,215,0,0.6);
+  }
+
+  #gameScreen { background: #0a0a12; padding: 0; display: none; }
+  #gameScreen.active { display: block; }
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  #gameHud {
+    position: absolute; top: 14px; left: 14px; z-index: 5;
+    display: flex; flex-direction: column; gap: 6px;
+    font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }
+  #gameHud .speed { font-size: 26px; }
+  #gameHud .progress-label { font-size: 13px; color: var(--accent-soft); }
+
+  #progressWrap {
+    position: absolute; top: 14px; right: 14px;
+    width: min(280px, 40vw); height: 18px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 10px; z-index: 5; overflow: hidden;
+  }
+  #progressFill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #ffd700); transition: width 0.1s linear; }
+  #progressText {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; text-shadow: 0 1px 4px #000;
+  }
+
+  #cutsceneButtons {
+    position: absolute; bottom: 26px; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 14px;
+    z-index: 20; pointer-events: none;
+  }
+  #cutsceneButtons .btn { width: auto; padding: 14px 30px; margin: 0; pointer-events: auto; }
+
+  #holdBtn {
+    position: absolute; bottom: 26px; left: 50%;
+    transform: translateX(-50%); z-index: 20;
+    padding: 20px 56px; font-size: 22px; font-weight: 900;
+    letter-spacing: 2px; border-radius: 18px; border: none;
+    background: linear-gradient(135deg, #ff7a00, #b33c00);
+    color: #fff; cursor: pointer;
+    box-shadow: 0 8px 30px rgba(255,122,0,0.6);
+    display: none; user-select: none; touch-action: none; pointer-events: auto;
+  }
+  #holdBtn:active { transform: translateX(-50%) scale(0.95); }
+
+  #exitGameBtn {
+    position: absolute; top: 14px; right: 14px; z-index: 21;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(0,0,0,0.5); color: #fff; font-size: 18px;
+    cursor: pointer;
+  }
+
+  #resultOverlay {
+    position: absolute; inset: 0; z-index: 30;
+    background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center; padding: 20px;
+  }
+  #resultOverlay.visible { display: flex; }
+  #resultOverlay h2 { font-size: clamp(32px, 6vw, 64px); margin-bottom: 10px; }
+  #resultOverlay p { font-size: 18px; margin-bottom: 20px; color: var(--accent-soft); }
+  .result-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .result-buttons .btn { width: auto; padding: 14px 26px; margin: 0; }
+
+  .back-btn { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="menuScreen">
+  <canvas id="menuCanvas"></canvas>
+  <div class="menu-content">
+    <div class="logo">ZCP4</div>
+    <div class="subtitle">Зацеп поездов</div>
+    <button class="btn" onclick="openTrainSelect()">ИГРАТЬ</button>
+    <button class="btn secondary" onclick="showScreen('settingsScreen')">НАСТРОЙКИ</button>
+  </div>
+</div>
+
+<div class="screen" id="settingsScreen">
+  <div class="panel">
+    <h2>Настройки</h2>
+    <div class="setting-row">
+      <span>Спидометр</span>
+      <div class="switch on" id="speedoSwitch" onclick="toggleSpeedo()"></div>
+    </div>
+    <div class="setting-row" style="display:block;">
+      <span style="display:block;margin-bottom:10px;">Небо</span>
+      <div class="sky-options">
+        <div class="sky-opt orange active" data-sky="orange" onclick="setSky('orange')">Оранжевый закат</div>
+        <div class="sky-opt night" data-sky="night" onclick="setSky('night')">Ночное небо</div>
+      </div>
+    </div>
+    <button class="btn secondary back-btn" onclick="showScreen('menuScreen')">← Назад</button>
+  </div>
+</div>
+
+<div class="screen" id="trainScreen">
+  <div class="logo" style="font-size:clamp(28px,5vw,48px);">Выбери поезд</div>
+  <div class="coin-bar" id="coinBar">🪙 Монеты: 0</div>
+  <div class="train-grid" id="trainGrid"></div>
+  <button class="btn secondary back-btn" onclick="showScreen('menuScreen')">← Назад</button>
+</div>
+
+<div class="screen" id="gameScreen">
+  <canvas id="gameCanvas"></canvas>
+  <div id="gameHud">
+    <div class="speed" id="speedoDisplay" style="display:none;">0 км/ч</div>
+    <div class="progress-label" id="cutsceneLabel"></div>
+  </div>
+  <div id="progressWrap" style="display:none;">
+    <div id="progressFill"></div>
+    <div id="progressText">0%</div>
+  </div>
+  <button id="exitGameBtn" onclick="exitGame()">✕</button>
+
+  <div id="cutsceneButtons">
+    <button class="btn" id="climbBtn" onclick="climbOnTrain()" style="display:none;">ЗАЛЕЗТЬ</button>
+    <button class="btn" id="grabBtn" onclick="startGrabHold()" style="display:none;">ЗАЦЕПИТЬСЯ</button>
+  </div>
+
+  <button id="holdBtn">ДЕРЖАТЬСЯ</button>
+
+  <div id="resultOverlay">
+    <h2 id="resultTitle">Успех!</h2>
+    <p id="resultText"></p>
+    <div class="result-buttons">
+      <button class="btn" onclick="retryTrain()">ЕЩЁ РАЗ</button>
+      <button class="btn secondary" onclick="exitGame()">В МЕНЮ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRAINS = [
+  { id:"tram",   name:"Трамвай",       speed:50,  reward:25,  price:0,   color:"#e63946", accent:"#ffb703" },
+  { id:"elec",   name:"Электричка",     speed:75,  reward:50,  price:50,  color:"#457b9d", accent:"#a8dadc" },
+  { id:"last",   name:"Ласточка",       speed:100, reward:75,  price:120, color:"#2a9d8f", accent:"#e9c46a" },
+  { id:"sapsan", name:"Сапсан",         speed:250, reward:150, price:250, color:"#1d3557", accent:"#f1faee" },
+  { id:"gold",   name:"Золотой Сапсан", speed:500, reward:300, price:500, color:"#ffd700", accent:"#fff3b0", golden:true }
+];
+
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch(e) { return def; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+};
+
+let state = {
+  speedo: store.get("zcp_speedo","true") !== "false",
+  sky: store.get("zcp_sky","orange"),
+  coins: parseInt(store.get("zcp_coins","0")),
+  unlocked: JSON.parse(store.get("zcp_unlocked",'["tram"]')),
+  selectedTrain: null
+};
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if (id === "menuScreen") startMenuAnim();
+  else stopMenuAnim();
+}
+
+function toggleSpeedo() {
+  state.speedo = !state.speedo;
+  document.getElementById("speedoSwitch").classList.toggle("on", state.speedo);
+  store.set("zcp_speedo", state.speedo);
+}
+function setSky(sky) {
+  state.sky = sky;
+  document.body.classList.toggle("night", sky === "night");
+  document.querySelectorAll(".sky-opt").forEach(el => el.classList.toggle("active", el.dataset.sky === sky));
+  store.set("zcp_sky", sky);
+}
+if (!state.speedo) document.getElementById("speedoSwitch").classList.remove("on");
+setSky(state.sky);
+
+function openTrainSelect() { renderTrainGrid(); showScreen("trainScreen"); }
+function renderTrainGrid() {
+  document.getElementById("coinBar").textContent = `🪙 Монеты: ${state.coins}`;
+  const grid = document.getElementById("trainGrid");
+  grid.innerHTML = "";
+  TRAINS.forEach(t => {
+    const unlocked = state.unlocked.includes(t.id);
+    const card = document.createElement("div");
+    card.className = "train-card" + (unlocked ? "" : " locked") + (t.golden ? " golden" : "");
+    card.innerHTML = `
+      <div class="tname">${t.name}</div>
+      <div class="tinfo">
+        Скорость: ${t.speed} км/ч<br>
+        Награда: ${t.reward} 🪙<br>
+        ${unlocked ? "✅ Открыт" : `🔒 ${t.price} монет`}
+      </div>`;
+    card.onclick = () => {
+      if (unlocked) selectTrain(t.id);
+      else if (state.coins >= t.price) {
+        state.coins -= t.price;
+        state.unlocked.push(t.id);
+        store.set("zcp_coins", state.coins);
+        store.set("zcp_unlocked", JSON.stringify(state.unlocked));
+        renderTrainGrid();
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+function selectTrain(id) {
+  state.selectedTrain = TRAINS.find(t => t.id === id);
+  startCutscene();
+}
+
+const gameCanvas = document.getElementById("gameCanvas");
+const gctx = gameCanvas.getContext("2d");
+let gameW = window.innerWidth, gameH = window.innerHeight;
+function resizeGame() { gameW = window.innerWidth; gameH = window.innerHeight; gameCanvas.width = gameW; gameCanvas.height = gameH; }
+window.addEventListener("resize", resizeGame);
+resizeGame();
+
+let phase = "menu";
+let holdActive = false;
+let progress = 0;
+let currentSpeed = 0;
+let sceneOffset = 0;
+let fellOff = false;
+let rafGame = null, lastTs = 0;
+
+let playerX = 0, playerTargetX = 0;
+let climbProgress = 0;
+
+const RIDE_DURATION = 60;
+
+function startCutscene() {
+  showScreen("gameScreen");
+  phase = "walk";
+  progress = 0; currentSpeed = 0; sceneOffset = 0; fellOff = false;
+  climbProgress = 0;
+  playerX = -260;
+  playerTargetX = -60;
+
+  document.getElementById("cutsceneLabel").textContent = "Персонаж идёт к поезду...";
+  document.getElementById("climbBtn").style.display = "none";
+  document.getElementById("grabBtn").style.display = "none";
+  document.getElementById("holdBtn").style.display = "none";
+  document.getElementById("progressWrap").style.display = "none";
+  document.getElementById("resultOverlay").classList.remove("visible");
+  document.getElementById("speedoDisplay").style.display = "none";
+
+  lastTs = performance.now();
+  if (rafGame) cancelAnimationFrame(rafGame);
+  rafGame = requestAnimationFrame(gameLoop);
+}
+
+function climbOnTrain() {
+  if (phase !== "climb_ready") return;
+  phase = "climb";
+  climbProgress = 0;
+  document.getElementById("climbBtn").style.display = "none";
+  document.getElementById("cutsceneLabel").textContent = "Забираешься на крышу...";
+}
+
+function startGrabHold() {
+  if (phase !== "climb_done") return;
+  phase = "ride";
+  document.getElementById("grabBtn").style.display = "none";
+  document.getElementById("cutsceneLabel").textContent = "Держись!";
+  document.getElementById("progressWrap").style.display = "block";
+  if (state.speedo) document.getElementById("speedoDisplay").style.display = "block";
+  document.getElementById("holdBtn").style.display = "block";
+}
+
+const holdBtn = document.getElementById("holdBtn");
+holdBtn.addEventListener("mousedown", e => { e.preventDefault(); holdActive = true; });
+holdBtn.addEventListener("touchstart", e => { e.preventDefault(); holdActive = true; }, { passive: false });
+holdBtn.addEventListener("mouseup", e => { e.preventDefault(); holdActive = false; });
+holdBtn.addEventListener("mouseleave", e => { e.preventDefault(); holdActive = false; });
+holdBtn.addEventListener("touchend", e => { e.preventDefault(); holdActive = false; });
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") { holdActive = true; e.preventDefault(); }
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "Space") holdActive = false;
+});
+
+function gameLoop(ts) {
+  const dt = Math.min((ts - lastTs) / 1000, 0.05);
+  lastTs = ts;
+
+  const w = gameW, h = gameH;
+  // Поднимаем горизонт выше: земля теперь не в самом низу, а на 65% высоты
+  const groundY = h * 0.65;
+  const scale = Math.min(1, w / 900);
+
+  if (phase === "walk") {
+    if (playerX < playerTargetX) {
+      playerX += 150 * dt;
+      if (playerX >= playerTargetX) {
+        playerX = playerTargetX;
+        phase = "climb_ready";
+        document.getElementById("cutsceneLabel").textContent = "Нажми «ЗАЛЕЗТЬ»";
+        document.getElementById("climbBtn").style.display = "inline-block";
+      }
+    }
+  }
+  else if (phase === "climb") {
+    climbProgress += dt * 1.6;
+    if (climbProgress >= 1) {
+      climbProgress = 1;
+      phase = "climb_done";
+      document.getElementById("cutsceneLabel").textContent = "Нажми «ЗАЦЕПИТЬСЯ»";
+      document.getElementById("grabBtn").style.display = "inline-block";
+    }
+  }
+  else if (phase === "ride") {
+    const t = state.selectedTrain;
+    currentSpeed += (t.speed - currentSpeed) * Math.min(1, dt * 1.5);
+    if (holdActive && !fellOff) {
+      progress += dt / RIDE_DURATION;
+      if (progress >= 1) { progress = 1; finishRide(true); }
+    } else if (!holdActive && !fellOff) {
+      if (currentSpeed > 30) {
+        fellOff = true;
+        finishRide(false);
+      }
+    }
+    sceneOffset += (currentSpeed / 3.6) * dt * 18;
+  }
+
+  drawGame(w, h, groundY, scale);
+  if (phase !== "menu") rafGame = requestAnimationFrame(gameLoop);
+}
+
+function finishRide(success) {
+  phase = "result";
+  const t = state.selectedTrain;
+  const overlay = document.getElementById("resultOverlay");
+  if (success) {
+    state.coins += t.reward;
+    store.set("zcp_coins", state.coins);
+    document.getElementById("resultTitle").textContent = "Успех!";
+    document.getElementById("resultText").textContent = `Ты доехал на ${t.name} и получил ${t.reward} 🪙`;
+  } else {
+    document.getElementById("resultTitle").textContent = "Сорвался!";
+    document.getElementById("resultText").textContent = `Скорость была больше 30 км/ч — не удержался.`;
+  }
+  overlay.classList.add("visible");
+  holdActive = false;
+}
+
+function retryTrain() {
+  document.getElementById("resultOverlay").classList.remove("visible");
+  startCutscene();
+}
+function exitGame() {
+  phase = "menu";
+  if (rafGame) cancelAnimationFrame(rafGame);
+  document.getElementById("resultOverlay").classList.remove("visible");
+  showScreen("menuScreen");
+}
+
+function drawSkyGame(ctx, w, h) {
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  if (state.sky === "night") {
+    g.addColorStop(0, "#0b1030");
+    g.addColorStop(0.6, "#05070f");
+    g.addColorStop(1, "#000000");
+  } else {
+    g.addColorStop(0, "#ff7a00");
+    g.addColorStop(0.55, "#4a1500");
+    g.addColorStop(1, "#0a0a12");
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  if (state.sky === "night") {
+    ctx.fillStyle = "#fff";
+    for (let i = 0; i < 60; i++) {
+      const sx = (i * 137.5) % w;
+      const sy = (i * 73.3) % (h * 0.5);
+      ctx.globalAlpha = 0.3 + ((i * 17) % 70) / 100;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawTrain(ctx, t, x, y, scale) {
+  const w = 560 * scale;
+  const h = 90 * scale;
+  ctx.fillStyle = t.color;
+  ctx.beginPath();
+  ctx.roundRect(x, y - h, w, h, 18 * scale);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  const winW = 34 * scale, gap = 16 * scale;
+  for (let i = 0; i < 9; i++) {
+    const wx = x + 36 * scale + i * (winW + gap);
+    if (wx + winW < x + w - 20 * scale) {
+      ctx.fillRect(wx, y - h + 20 * scale, winW, 26 * scale);
+    }
+  }
+
+  ctx.fillStyle = t.accent;
+  ctx.fillRect(x + 10 * scale, y - 22 * scale, w - 20 * scale, 6 * scale);
+
+  ctx.fillStyle = "#111";
+  for (let i = 0; i < 4; i++) {
+    const wx = x + 70 * scale + i * 130 * scale;
+    ctx.beginPath();
+    ctx.arc(wx, y + 6 * scale, 14 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawRider(ctx, x, y, scale, holding) {
+  ctx.fillStyle = holding ? "#ffd7a8" : "#999";
+  ctx.beginPath();
+  ctx.arc(x, y - 34 * scale, 9 * scale, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = holding ? "#ff7a00" : "#555";
+  ctx.fillRect(x - 7 * scale, y - 26 * scale, 14 * scale, 22 * scale);
+
+  if (holding) {
+    ctx.strokeStyle = "#ffd7a8";
+    ctx.lineWidth = 4 * scale;
+    ctx.beginPath();
+    ctx.moveTo(x - 5 * scale, y - 22 * scale);
+    ctx.lineTo(x - 10 * scale, y - 46 * scale);
+    ctx.moveTo(x + 5 * scale, y - 22 * scale);
+    ctx.lineTo(x + 10 * scale, y - 46 * scale);
+    ctx.stroke();
+  }
+}
+
+function drawGame(w, h, groundY, scale) {
+  const ctx = gctx;
+  ctx.clearRect(0, 0, w, h);
+  drawSkyGame(ctx, w, h);
+
+  // Земля
+  ctx.fillStyle = "#1a1a22";
+  ctx.fillRect(0, groundY, w, h - groundY);
+
+  // Столбы
+  ctx.fillStyle = "#22222a";
+  for (let i = 0; i < 20; i++) {
+    const px = ((i * 160 - sceneOffset * 0.6) % (w + 200)) - 100;
+    ctx.fillRect(px, groundY - 180, 8, 180);
+    ctx.fillRect(px - 20, groundY - 170, 48, 6);
+  }
+
+  // Провода
+  ctx.strokeStyle = "rgba(255,255,255,0.15)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY - 170);
+  ctx.lineTo(w, groundY - 170);
+  ctx.stroke();
+
+  if (!state.selectedTrain) return;
+  const t = state.selectedTrain;
+
+  let tx;
+  if (phase === "walk" || phase === "climb_ready" || phase === "climb" || phase === "climb_done") {
+    tx = w * 0.40;
+  } else {
+    tx = w * 0.22;
+  }
+  drawTrain(ctx, t, tx, groundY, scale);
+
+  if (phase === "walk" || phase === "climb_ready") {
+    const rx = playerX * scale + w * 0.15;
+    drawRider(ctx, rx, groundY, scale, false);
+  }
+  else if (phase === "climb" || phase === "climb_done") {
+    const startY = groundY;
+    const endY = groundY - 90 * scale;
+    const cy = startY - (startY - endY) * climbProgress;
+    const rx = tx + 80 * scale;
+    drawRider(ctx, rx, cy, scale, phase === "climb_done");
+  }
+  else if (phase === "ride" || phase === "result") {
+    const rx = tx + 80 * scale;
+    const ry = groundY - 90 * scale;
+    drawRider(ctx, rx, ry, scale, holdActive && !fellOff);
+  }
+
+  if (state.speedo && (phase === "ride" || phase === "result")) {
+    document.getElementById("speedoDisplay").textContent = `${Math.round(currentSpeed)} км/ч`;
+  }
+  if (phase === "ride" || phase === "result") {
+    const pct = Math.round(progress * 100);
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressText").textContent = pct + "%";
+  }
+}
+
+// ===== МЕНЮ =====
+const menuCanvas = document.getElementById("menuCanvas");
+const mctx = menuCanvas.getContext("2d");
+let menuW = window.innerWidth, menuH = window.innerHeight;
+let menuRaf = null, menuTrainX = -800, menuLastTs = 0;
+
+function resizeMenu() {
+  menuW = window.innerWidth; menuH = window.innerHeight;
+  menuCanvas.width = menuW; menuCanvas.height = menuH;
+}
+window.addEventListener("resize", resizeMenu);
+resizeMenu();
+
+function menuLoop(ts) {
+  const dt = Math.min((ts - menuLastTs) / 1000, 0.05);
+  menuLastTs = ts;
+  mctx.clearRect(0, 0, menuW, menuH);
+
+  if (state.sky === "night") {
+    mctx.fillStyle = "#fff";
+    for (let i = 0; i < 70; i++) {
+      const sx = (i * 137.5) % menuW;
+      const sy = (i * 73.3) % (menuH * 0.5);
+      mctx.globalAlpha = 0.3 + ((i * 17) % 70) / 100;
+      mctx.fillRect(sx, sy, 2, 2);
+    }
+    mctx.globalAlpha = 1;
+  }
+
+  const groundY = menuH * 0.72;
+  mctx.fillStyle = "#0d0d14";
+  mctx.fillRect(0, groundY, menuW, menuH - groundY);
+
+  const sapsan = TRAINS[3];
+  menuTrainX += 320 * dt;
+  if (menuTrainX > menuW + 600) menuTrainX = -700;
+  drawTrain(mctx, sapsan, menuTrainX, groundY, 1.15);
+
+  mctx.strokeStyle = "rgba(255,255,255,0.25)";
+  mctx.lineWidth = 3;
+  mctx.beginPath();
+  mctx.moveTo(0, groundY + 4);
+  mctx.lineTo(menuW, groundY + 4);
+  mctx.stroke();
+
+  menuRaf = requestAnimationFrame(menuLoop);
+}
+
+function startMenuAnim() {
+  if (menuRaf) return;
+  menuLastTs = performance.now();
+  menuRaf = requestAnimationFrame(menuLoop);
+}
+function stopMenuAnim() {
+  if (menuRaf) cancelAnimationFrame(menuRaf);
+  menuRaf = null;
+}
+
+startMenuAnim();
+</script>
+</body>
+</html>
