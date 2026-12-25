@@ -1,0 +1,408 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заметки</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0618;
+    --accent: #8b5cf6;
+    --accent-soft: #a78bfa;
+    --accent-deep: #6d28d9;
+    --text: #ffffff;
+    --muted: #c4b5fd;
+    --card-bg: #160f2b;
+    --card-border: #3d2d6b;
+  }
+  body.theme-snow {
+    --bg: #0b0b0b;
+    --accent: #ffffff;
+    --accent-soft: #e5e5e5;
+    --accent-deep: #a3a3a3;
+    --text: #ffffff;
+    --muted: #a3a3a3;
+    --card-bg: #151515;
+    --card-border: #3a3a3a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden;
+    transition: background 0.4s;
+  }
+  .bg-glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 72% 32%, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 55%),
+                radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 50%),
+                var(--bg);
+    transition: background 0.4s;
+  }
+  body.theme-snow .bg-glow { display: none; }
+
+  #snowCanvas {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none; display: none;
+  }
+  body.theme-snow #snowCanvas { display: block; }
+
+  /* Плотнее: меньше отступов, больше контента */
+  .app {
+    position: relative; z-index: 2;
+    max-width: 1000px; margin: 0 auto;
+    padding: 14px 12px 70px;
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h1 {
+    text-align: center;
+    font-size: clamp(28px, 5.5vw, 46px);
+    font-weight: 900;
+    color: var(--accent-soft);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
+    margin-bottom: 2px;
+  }
+  .sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+
+  .toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .search {
+    flex: 1; min-width: 160px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+  }
+  .search:focus { border-color: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+  .btn {
+    padding: 14px 20px;
+    border: none; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 45%, transparent);
+    transition: transform 0.15s, filter 0.15s;
+  }
+  body.theme-snow .btn { color: #000; }
+  .btn:hover { transform: scale(1.03); filter: brightness(1.1); }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .note {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-left: 5px solid var(--accent);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 8px;
+    animation: noteIn 0.3s ease;
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+    min-height: 160px;
+  }
+  @keyframes noteIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .note:hover {
+    box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
+    transform: translateY(-3px);
+  }
+
+  .note-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .note-title { font-size: 19px; font-weight: 900; word-break: break-word; line-height: 1.2; }
+  .note-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .note-body {
+    font-size: 15px;
+    color: color-mix(in srgb, var(--text) 85%, var(--muted));
+    white-space: pre-wrap; word-break: break-word;
+    line-height: 1.45;
+    flex: 1;
+  }
+  .note-actions { display: flex; gap: 8px; margin-top: 6px; }
+
+  .btn-sm {
+    padding: 8px 14px; border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: transparent; color: var(--text);
+    font-size: 13px; font-weight: 800; cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-sm:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  body.theme-snow .btn-sm:hover { color: #000; }
+  .btn-sm.del:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 16px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(3, 6, 15, 0.78); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: min(640px, 100%);
+    background: var(--card-bg);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 0 45px color-mix(in srgb, var(--accent) 45%, transparent);
+    animation: pop 0.2s ease;
+  }
+  @keyframes pop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h2 { font-size: 22px; color: var(--accent-soft); margin-bottom: 12px; }
+  .modal label { display: block; font-size: 14px; font-weight: 800; margin: 10px 0 5px; color: var(--muted); }
+  .modal input, .modal textarea {
+    width: 100%; padding: 13px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--bg); color: var(--text);
+    font-size: 16px; font-family: 'Montserrat', Arial, sans-serif;
+    outline: none;
+  }
+  .modal textarea { min-height: 170px; resize: vertical; }
+  .modal input:focus, .modal textarea:focus { border-color: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .btn-cancel {
+    padding: 12px 18px; border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: transparent; color: var(--text);
+    font-weight: 800; font-size: 15px; cursor: pointer;
+  }
+  .btn-cancel:hover { background: rgba(255,255,255,0.08); }
+
+  .theme-switch {
+    position: fixed; top: 14px; right: 14px; z-index: 30;
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 1px solid var(--card-border); background: var(--card-bg);
+    color: var(--text); font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .theme-switch:hover { transform: scale(1.1) rotate(10deg); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff;
+    padding: 12px 22px; border-radius: 14px;
+    font-weight: 900; font-size: 15px;
+    opacity: 0; transition: opacity 0.3s;
+    z-index: 60; pointer-events: none;
+    box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  body.theme-snow .toast { color: #000; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .notes { grid-template-columns: 1fr; }
+    .note { min-height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snowCanvas"></canvas>
+<div class="bg-glow"></div>
+
+<button class="theme-switch" id="themeBtn" onclick="toggleSnow()" title="Сменить тему">🟣</button>
+
+<div class="app">
+  <h1>📝 Заметки</h1>
+  <div class="sub">Создавай, изменяй, удаляй — всё сохраняется в браузере</div>
+
+  <div class="toolbar">
+    <input type="text" class="search" id="search" placeholder="Поиск по заметкам..." oninput="renderNotes()">
+    <button class="btn" onclick="openModal()">＋ Новая заметка</button>
+  </div>
+
+  <div class="notes" id="notes"></div>
+  <div class="empty" id="emptyMsg" style="display:none;">Заметок пока нет. Нажми «＋ Новая заметка».</div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">Новая заметка</h2>
+    <label>Заголовок</label>
+    <input type="text" id="noteTitle" placeholder="О чём заметка?">
+    <label>Текст</label>
+    <textarea id="noteBody" placeholder="Пиши что угодно..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="saveNote()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== СНЕГ ==========
+const snowCanvas = document.getElementById("snowCanvas");
+const snowCtx = snowCanvas.getContext("2d");
+let snowflakes = [], snowRaf = null, W = window.innerWidth, H = window.innerHeight;
+
+function resize() { W = window.innerWidth; H = window.innerHeight; snowCanvas.width = W; snowCanvas.height = H; }
+window.addEventListener("resize", resize);
+resize();
+
+function initSnow() {
+  snowflakes = [];
+  for (let i = 0; i < 90; i++) {
+    snowflakes.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 1.5 + Math.random() * 3.5, vy: 0.6 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.8, alpha: 0.4 + Math.random() * 0.6
+    });
+  }
+}
+
+function snowLoop() {
+  if (!document.body.classList.contains("theme-snow")) {
+    snowCtx.clearRect(0, 0, W, H); snowRaf = null; return;
+  }
+  snowCtx.clearRect(0, 0, W, H);
+  snowflakes.forEach(f => {
+    f.y += f.vy; f.x += f.vx;
+    if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+    if (f.x < -10) f.x = W + 10;
+    if (f.x > W + 10) f.x = -10;
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+    snowCtx.fill();
+  });
+  snowRaf = requestAnimationFrame(snowLoop);
+}
+
+function startSnow() {
+  if (!snowRaf) { if (snowflakes.length === 0) initSnow(); snowRaf = requestAnimationFrame(snowLoop); }
+}
+
+function toggleSnow() {
+  document.body.classList.toggle("theme-snow");
+  const isSnow = document.body.classList.contains("theme-snow");
+  document.getElementById("themeBtn").textContent = isSnow ? "❄️" : "🟣";
+  localStorage.setItem("notesSnow", isSnow ? "1" : "0");
+  if (isSnow) startSnow();
+}
+if (localStorage.getItem("notesSnow") === "1") {
+  document.body.classList.add("theme-snow");
+  document.getElementById("themeBtn").textContent = "❄️";
+  startSnow();
+}
+
+// ========== ЗАМЕТКИ ==========
+let notes = JSON.parse(localStorage.getItem("pcNotes") || "[]");
+let editingId = null;
+let toastTimer = null;
+
+function persist() { localStorage.setItem("pcNotes", JSON.stringify(notes)); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+function formatDate(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return `${d.getDate()}.${String(d.getMonth()+1).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+
+function renderNotes() {
+  const q = (document.getElementById("search").value || "").toLowerCase().trim();
+  const container = document.getElementById("notes");
+  const emptyMsg = document.getElementById("emptyMsg");
+
+  let list = notes.slice().sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  if (q) list = list.filter(n => (n.title||"").toLowerCase().includes(q) || (n.body||"").toLowerCase().includes(q));
+
+  container.innerHTML = "";
+  if (list.length === 0) {
+    emptyMsg.style.display = "block";
+    emptyMsg.textContent = q ? "Ничего не найдено по запросу." : "Заметок пока нет. Нажми «＋ Новая заметка».";
+    return;
+  }
+  emptyMsg.style.display = "none";
+
+  list.forEach(n => {
+    const card = document.createElement("div");
+    card.className = "note";
+    card.innerHTML = `
+      <div class="note-head">
+        <div class="note-title">${escapeHtml(n.title || "Без названия")}</div>
+        <div class="note-date">${formatDate(n.updatedAt)}</div>
+      </div>
+      <div class="note-body">${escapeHtml(n.body || "")}</div>
+      <div class="note-actions">
+        <button class="btn-sm" onclick="editNote(${n.id})">✏️ Изменить</button>
+        <button class="btn-sm del" onclick="deleteNote(${n.id})">🗑 Удалить</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById("modalTitle").textContent = "Новая заметка";
+  document.getElementById("noteTitle").value = "";
+  document.getElementById("noteBody").value = "";
+  document.getElementById("modalBg").classList.add("open");
+  setTimeout(() => document.getElementById("noteTitle").focus(), 100);
+}
+function editNote(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  editingId = id;
+  document.getElementById("modalTitle").textContent = "Изменить заметку";
+  document.getElementById("noteTitle").value = n.title || "";
+  document.getElementById("noteBody").value = n.body || "";
+  document.getElementById("modalBg").classList.add("open");
+  setTimeout(() => document.getElementById("noteTitle").focus(), 100);
+}
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+
+document.getElementById("modalBg").addEventListener("click", e => {
+  if (e.target.id === "modalBg") closeModal();
+});
+
+function saveNote() {
+  const title = document.getElementById("noteTitle").value.trim();
+  const body = document.getElementById("noteBody").value.trim();
+  if (!title && !body) { toast("Пустая заметка — не сохраняю"); return; }
+  const now = Date.now();
+  if (editingId !== null) {
+    const n = notes.find(x => x.id === editingId);
+    if (n) { n.title = title; n.body = body; n.updatedAt = now; }
+    toast("Заметка обновлена");
+  } else {
+    notes.push({ id: now, title, body, updatedAt: now });
+    toast("Заметка создана");
+  }
+  persist(); closeModal(); renderNotes();
+}
+
+function deleteNote(id) {
+  if (!confirm("Удалить эту заметку?")) return;
+  notes = notes.filter(x => x.id !== id);
+  persist(); renderNotes(); toast("Заметка удалена");
+}
+
+renderNotes();
+</script>
+</body>
+</html>
