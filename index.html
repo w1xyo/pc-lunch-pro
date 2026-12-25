@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PC lunch pro</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3b82f6">
 <style>
   :root {
     --bg: #030a1a; --accent: #3b82f6; --accent-soft: #60a5fa; --accent-deep: #1d4ed8;
@@ -24,6 +28,63 @@
   body.color-pink   { --accent:#ec4899; --accent-soft:#f472b6; --accent-deep:#be185d; --card-border:#5e2142; }
   body.color-cyan   { --accent:#06b6d4; --accent-soft:#22d3ee; --accent-deep:#0e7490; --card-border:#164e63; }
   body.color-gold   { --accent:#eab308; --accent-soft:#facc15; --accent-deep:#a16207; --card-border:#574514; }
+
+  /* Снежная тема: ч/б + снег */
+  body.theme-snow {
+    --bg: #0b0b0b;
+    --accent: #ffffff;
+    --accent-soft: #e5e5e5;
+    --accent-deep: #a3a3a3;
+    --text: #ffffff;
+    --muted: #a3a3a3;
+    --card-bg: #151515;
+    --card-border: #3a3a3a;
+    background: #0b0b0b;
+  }
+  body.theme-snow .bg-glow { display: none; }
+  body.theme-snow .intro-bg-details .chip-outline,
+  body.theme-snow .intro-bg-details .circuit-line { display: none; }
+  body.theme-snow .gpu {
+    background: #1a1a1a;
+    border-color: #ffffff;
+    box-shadow: 0 0 50px rgba(255,255,255,0.25);
+  }
+  body.theme-snow .fan {
+    background: #111; border-color: #888; color: #fff;
+    box-shadow: 0 0 20px rgba(255,255,255,0.3);
+  }
+  body.theme-snow .gpu::before { background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%); }
+  body.theme-snow .tile,
+  body.theme-snow .note,
+  body.theme-snow .panel,
+  body.theme-snow .info-card,
+  body.theme-snow .result-box,
+  body.theme-snow .compare-card,
+  body.theme-snow .gpu-card,
+  body.theme-snow .term,
+  body.theme-snow .myth {
+    background: #151515;
+    border-color: #3a3a3a;
+  }
+  body.theme-snow .tile:hover { border-color: #fff; box-shadow: 0 0 24px rgba(255,255,255,0.25); }
+  body.theme-snow .tile::before { background: linear-gradient(135deg, #fff, #a3a3a3); }
+  body.theme-snow .primary-btn,
+  body.theme-snow #startBtn { background: #fff; color: #000; box-shadow: 0 0 30px rgba(255,255,255,0.35); }
+  body.theme-snow .primary-btn:hover,
+  body.theme-snow #startBtn:hover { filter: brightness(0.9); box-shadow: 0 0 40px rgba(255,255,255,0.5); }
+  body.theme-snow select,
+  body.theme-snow input[type="number"],
+  body.theme-snow .search { background: #1a1a1a; border-color: #4a4a4a; color: #fff; }
+  body.theme-snow .settings-panel { background: #151515; border-color: #fff; }
+  body.theme-snow .settings-btn { background: #1a1a1a; border-color: #666; }
+  body.theme-snow .back-btn { border-color: #555; }
+  body.theme-snow .back-btn:hover { background: #fff; color: #000; border-color: #fff; }
+
+  /* Снег поверх всего */
+  #snowCanvas {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none; display: none;
+  }
+  body.theme-snow #snowCanvas { display: block; }
 
   .bg-glow {
     position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -107,6 +168,7 @@
     border-radius: 14px; padding: 14px 16px; font-size: 13px; line-height: 1.45;
     color: #dbeafe; backdrop-filter: blur(4px);
   }
+  body.theme-snow .info-card { color: #e5e5e5; }
   .info-card b { color: var(--accent-soft); display: block; margin-bottom: 4px; font-size: 13px; }
 
   .start-wrap { position: relative; z-index: 2; grid-column: 2; grid-row: 3; display: flex; align-items: end; justify-content: center; }
@@ -126,6 +188,7 @@
     cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.2s, background 0.2s;
   }
   .settings-btn:hover { transform: rotate(45deg); background: var(--accent); }
+  body.theme-snow .settings-btn:hover { background: #fff; color: #000; }
 
   .settings-panel {
     position: fixed; top: 80px; right: 20px; z-index: 30; width: 270px;
@@ -146,6 +209,7 @@
   .theme-dot.pink   { background: #ec4899; }
   .theme-dot.cyan   { background: #06b6d4; }
   .theme-dot.gold   { background: #eab308; }
+  .theme-dot.snow   { background: linear-gradient(135deg,#fff,#777); }
 
   .sound-toggle { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
   .switch { position: relative; width: 44px; height: 24px; background: #23334f; border-radius: 12px; cursor: pointer; transition: background 0.3s; }
@@ -243,21 +307,32 @@
   .term, .myth { background: var(--bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; }
   .term b, .myth b { color: var(--accent-soft); display: block; margin-bottom: 4px; }
 
+  .check-inline { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-top: 10px; }
+  .check-inline input { width: auto; }
+
   @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
-    #intro { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; text-align: center; padding: 24px 5vw; }
+    #intro { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; text-align: center; padding: 20px 4vw; }
     .title, .gpu-wrap, .slogan, .start-wrap, .about-text { grid-column: 1; grid-row: auto; }
-    .gpu-wrap { order: 2; }
-    .slogan { order: 3; align-self: center; margin-top: 10px; }
-    .start-wrap { order: 4; justify-content: center; margin-top: 16px; }
-    .about-text { grid-template-columns: 1fr; order: 5; }
-    #startBtn { padding: 20px 46px; }
+    .title { font-size: clamp(30px, 9vw, 48px); }
+    .gpu-wrap { order: 2; margin: 6px 0; }
+    .gpu { width: 82vw; transform: rotate(-4deg); border-width: 2px; }
+    .gpu-glow { width: 90vw; height: 90vw; filter: blur(35px); opacity: 0.55; }
+    .fan { font-size: 11px; border-width: 4px; }
+    .slogan { order: 3; align-self: center; margin-top: 4px; font-size: clamp(22px, 7vw, 34px); }
+    .start-wrap { order: 4; justify-content: center; margin-top: 14px; }
+    #startBtn { padding: 16px 36px; font-size: 22px; }
+    .about-text { grid-template-columns: 1fr; order: 5; margin-top: 14px; }
+    .info-card { padding: 12px; font-size: 12px; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile .icon { font-size: 38px; }
+    .tile .tlabel { font-size: 14px; }
   }
 </style>
 </head>
 <body class="color-blue">
 
+<canvas id="snowCanvas"></canvas>
 <div class="bg-glow"></div>
 
 <button class="settings-btn" onclick="toggleSettings()" title="Настройки">⚙️</button>
@@ -272,6 +347,7 @@
     <div class="theme-dot pink" onclick="setColor('pink')"></div>
     <div class="theme-dot cyan" onclick="setColor('cyan')"></div>
     <div class="theme-dot gold" onclick="setColor('gold')"></div>
+    <div class="theme-dot snow" onclick="setColor('snow')" title="Снежная тема"></div>
   </div>
   <h4>Звуки</h4>
   <div class="sound-toggle">
@@ -328,7 +404,6 @@
 <div id="hub">
   <div class="hub-title">Исследуйте мир компьютера</div>
   <div class="tiles" id="hubTiles">
-    <!-- 1. Собрать ПК — ПЕРВАЯ -->
     <div class="tile" onclick="openSection('buildPc')"><div class="icon">🛠️</div><div class="tlabel">Собрать ПК</div></div>
     <div class="tile" onclick="openSection('compat')"><div class="icon">🧩</div><div class="tlabel">Совместимость</div></div>
     <div class="tile" onclick="openSection('gpuPick')"><div class="icon">🎯</div><div class="tlabel">Подбор видеокарты</div></div>
@@ -343,10 +418,6 @@
     <div class="tile" onclick="openSection('upgrade')"><div class="icon">🔧</div><div class="tlabel">Что апгрейдить?</div></div>
     <div class="tile" onclick="openSection('dictionary')"><div class="icon">📖</div><div class="tlabel">Словарь</div></div>
     <div class="tile" onclick="openSection('myths')"><div class="icon">💡</div><div class="tlabel">Мифы о ПК</div></div>
-    <!-- Купить в DNS -->
-    <a class="tile" href="https://www.dns-shop.ru/" target="_blank" style="text-decoration:none;">
-      <div class="icon">🛒</div><div class="tlabel">Купить в DNS</div>
-    </a>
   </div>
 
   <div id="workspace">
@@ -359,6 +430,66 @@
 </div>
 
 <script>
+// ============================================================
+// ================== СНЕГ (только для темы snow) =============
+// ============================================================
+const snowCanvas = document.getElementById("snowCanvas");
+const snowCtx = snowCanvas.getContext("2d");
+let snowflakes = [];
+let snowRaf = null;
+let snowW = window.innerWidth, snowH = window.innerHeight;
+
+function resizeSnow() {
+  snowW = window.innerWidth;
+  snowH = window.innerHeight;
+  snowCanvas.width = snowW;
+  snowCanvas.height = snowH;
+}
+window.addEventListener("resize", resizeSnow);
+resizeSnow();
+
+function initSnow() {
+  snowflakes = [];
+  for (let i = 0; i < 90; i++) {
+    snowflakes.push({
+      x: Math.random() * snowW,
+      y: Math.random() * snowH,
+      r: 1.5 + Math.random() * 3.5,
+      vy: 0.6 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.8,
+      alpha: 0.4 + Math.random() * 0.6
+    });
+  }
+}
+
+function snowLoop() {
+  if (!document.body.classList.contains("theme-snow")) {
+    snowCtx.clearRect(0, 0, snowW, snowH);
+    snowRaf = null;
+    return;
+  }
+  snowCtx.clearRect(0, 0, snowW, snowH);
+  snowflakes.forEach(f => {
+    f.y += f.vy;
+    f.x += f.vx;
+    if (f.y > snowH + 10) { f.y = -10; f.x = Math.random() * snowW; }
+    if (f.x < -10) f.x = snowW + 10;
+    if (f.x > snowW + 10) f.x = -10;
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+    snowCtx.fill();
+  });
+  snowRaf = requestAnimationFrame(snowLoop);
+}
+
+function startSnow() {
+  if (!snowRaf) {
+    if (snowflakes.length === 0) initSnow();
+    snowRaf = requestAnimationFrame(snowLoop);
+  }
+}
+
 // ============================================================
 // ================== ЗВУКИ ===================================
 // ============================================================
@@ -398,67 +529,67 @@ const sfx = {
 // ================== ДАННЫЕ ==================================
 // ============================================================
 const cpus = [
-  { id:"i5-2500K", brand:"Intel", socket:"LGA1155", gen:"2", ddr:["DDR3"], score:220, price:3000 },
-  { id:"i7-2600K", brand:"Intel", socket:"LGA1155", gen:"2", ddr:["DDR3"], score:260, price:4000 },
-  { id:"i5-3570K", brand:"Intel", socket:"LGA1155", gen:"3", ddr:["DDR3"], score:280, price:4500 },
-  { id:"i7-3770K", brand:"Intel", socket:"LGA1155", gen:"3", ddr:["DDR3"], score:330, price:6000 },
-  { id:"i5-4460", brand:"Intel", socket:"LGA1150", gen:"4", ddr:["DDR3"], score:300, price:5000 },
-  { id:"i7-4790K", brand:"Intel", socket:"LGA1150", gen:"4", ddr:["DDR3"], score:400, price:9000 },
-  { id:"i5-6500", brand:"Intel", socket:"LGA1151", gen:"6", ddr:["DDR4"], score:350, price:8000 },
-  { id:"i7-6700K", brand:"Intel", socket:"LGA1151", gen:"6", ddr:["DDR4"], score:450, price:14000 },
-  { id:"i5-7500", brand:"Intel", socket:"LGA1151", gen:"7", ddr:["DDR4"], score:380, price:10000 },
-  { id:"i7-7700K", brand:"Intel", socket:"LGA1151", gen:"7", ddr:["DDR4"], score:480, price:16000 },
-  { id:"i3-8100", brand:"Intel", socket:"LGA1151", gen:"8", ddr:["DDR4"], score:320, price:7000 },
-  { id:"i5-8400", brand:"Intel", socket:"LGA1151", gen:"8", ddr:["DDR4"], score:420, price:12000 },
-  { id:"i5-9400F", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:450, price:13000 },
-  { id:"i7-9700K", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:600, price:24000 },
-  { id:"i9-9900K", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:680, price:35000 },
-  { id:"i3-10100F", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:380, price:8000 },
-  { id:"i5-10400F", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:460, price:11000 },
-  { id:"i5-11400F", brand:"Intel", socket:"LGA1200", gen:"11", ddr:["DDR4"], score:520, price:14000 },
-  { id:"i7-10700K", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:650, price:26000 },
-  { id:"i9-11900K", brand:"Intel", socket:"LGA1200", gen:"11", ddr:["DDR4"], score:720, price:38000 },
-  { id:"i3-12100F", brand:"Intel", socket:"LGA1700", gen:"12", ddr:["DDR4","DDR5"], score:480, price:9000 },
-  { id:"i5-12400F", brand:"Intel", socket:"LGA1700", gen:"12", ddr:["DDR4","DDR5"], score:520, price:14000 },
-  { id:"i5-13400F", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:600, price:19000 },
-  { id:"i5-13600K", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:700, price:28000 },
-  { id:"i7-13700K", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:780, price:34000 },
-  { id:"i7-14700K", brand:"Intel", socket:"LGA1700", gen:"14", ddr:["DDR4","DDR5"], score:860, price:45000 },
-  { id:"i9-14900K", brand:"Intel", socket:"LGA1700", gen:"14", ddr:["DDR4","DDR5"], score:920, price:60000 },
-  { id:"Ryzen 5 1600", brand:"AMD", socket:"AM4", gen:"1000", ddr:["DDR4"], score:360, price:7000 },
-  { id:"Ryzen 7 1700", brand:"AMD", socket:"AM4", gen:"1000", ddr:["DDR4"], score:420, price:10000 },
-  { id:"Ryzen 5 2600", brand:"AMD", socket:"AM4", gen:"2000", ddr:["DDR4"], score:400, price:8000 },
-  { id:"Ryzen 7 2700X", brand:"AMD", socket:"AM4", gen:"2000", ddr:["DDR4"], score:500, price:13000 },
-  { id:"Ryzen 5 3600", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:460, price:10000 },
-  { id:"Ryzen 5 3600X", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:480, price:12000 },
-  { id:"Ryzen 7 3700X", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:550, price:16000 },
-  { id:"Ryzen 5 5500", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:500, price:11000 },
-  { id:"Ryzen 5 5600", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:540, price:14000 },
-  { id:"Ryzen 5 5600X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:560, price:16000 },
-  { id:"Ryzen 7 5700X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:620, price:20000 },
-  { id:"Ryzen 7 5700X3D", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:720, price:26000 },
-  { id:"Ryzen 7 5800X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:650, price:22000 },
-  { id:"Ryzen 7 5800X3D", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:800, price:35000 },
-  { id:"Ryzen 9 5900X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:780, price:30000 },
-  { id:"Ryzen 9 5950X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:850, price:42000 },
-  { id:"Ryzen 5 7500F", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:620, price:18000 },
-  { id:"Ryzen 5 7600", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:640, price:21000 },
-  { id:"Ryzen 5 7600X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:670, price:23000 },
-  { id:"Ryzen 7 7700", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:720, price:28000 },
-  { id:"Ryzen 7 7700X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:750, price:31000 },
-  { id:"Ryzen 7 7800X3D", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:900, price:45000 },
-  { id:"Ryzen 7 9700X", brand:"AMD", socket:"AM5", gen:"9000", ddr:["DDR5"], score:840, price:40000 },
-  { id:"Ryzen 9 7900X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:860, price:38000 },
-  { id:"Ryzen 9 7950X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:940, price:52000 },
-  { id:"Ryzen 9 9950X", brand:"AMD", socket:"AM5", gen:"9000", ddr:["DDR5"], score:1000, price:65000 },
-  { id:"Xeon E3-1230 v3", brand:"Intel", socket:"LGA1150", gen:"Xeon", ddr:["DDR3"], score:350, price:6000 },
-  { id:"Xeon E3-1230 v5", brand:"Intel", socket:"LGA1151", gen:"Xeon", ddr:["DDR4"], score:420, price:9000 },
-  { id:"Xeon E5-2620 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:430, price:7000 },
-  { id:"Xeon E5-2670 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:550, price:10000 },
-  { id:"Xeon E5-2680 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:620, price:14000 },
-  { id:"Xeon E5-2690 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:680, price:18000 },
-  { id:"Xeon E5-1650 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:560, price:12000 },
-  { id:"Xeon E5-2667 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:600, price:13000 }
+  { id:"i5-2500K", brand:"Intel", socket:"LGA1155", gen:"2", ddr:["DDR3"], score:220, price:3000, availableNew:false },
+  { id:"i7-2600K", brand:"Intel", socket:"LGA1155", gen:"2", ddr:["DDR3"], score:260, price:4000, availableNew:false },
+  { id:"i5-3570K", brand:"Intel", socket:"LGA1155", gen:"3", ddr:["DDR3"], score:280, price:4500, availableNew:false },
+  { id:"i7-3770K", brand:"Intel", socket:"LGA1155", gen:"3", ddr:["DDR3"], score:330, price:6000, availableNew:false },
+  { id:"i5-4460", brand:"Intel", socket:"LGA1150", gen:"4", ddr:["DDR3"], score:300, price:5000, availableNew:false },
+  { id:"i7-4790K", brand:"Intel", socket:"LGA1150", gen:"4", ddr:["DDR3"], score:400, price:9000, availableNew:false },
+  { id:"i5-6500", brand:"Intel", socket:"LGA1151", gen:"6", ddr:["DDR4"], score:350, price:8000, availableNew:false },
+  { id:"i7-6700K", brand:"Intel", socket:"LGA1151", gen:"6", ddr:["DDR4"], score:450, price:14000, availableNew:false },
+  { id:"i5-7500", brand:"Intel", socket:"LGA1151", gen:"7", ddr:["DDR4"], score:380, price:10000, availableNew:false },
+  { id:"i7-7700K", brand:"Intel", socket:"LGA1151", gen:"7", ddr:["DDR4"], score:480, price:16000, availableNew:false },
+  { id:"i3-8100", brand:"Intel", socket:"LGA1151", gen:"8", ddr:["DDR4"], score:320, price:7000, availableNew:false },
+  { id:"i5-8400", brand:"Intel", socket:"LGA1151", gen:"8", ddr:["DDR4"], score:420, price:12000, availableNew:false },
+  { id:"i5-9400F", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:450, price:13000, availableNew:true },
+  { id:"i7-9700K", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:600, price:24000, availableNew:true },
+  { id:"i9-9900K", brand:"Intel", socket:"LGA1151", gen:"9", ddr:["DDR4"], score:680, price:35000, availableNew:true },
+  { id:"i3-10100F", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:380, price:8000, availableNew:true },
+  { id:"i5-10400F", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:460, price:11000, availableNew:true },
+  { id:"i5-11400F", brand:"Intel", socket:"LGA1200", gen:"11", ddr:["DDR4"], score:520, price:14000, availableNew:true },
+  { id:"i7-10700K", brand:"Intel", socket:"LGA1200", gen:"10", ddr:["DDR4"], score:650, price:26000, availableNew:true },
+  { id:"i9-11900K", brand:"Intel", socket:"LGA1200", gen:"11", ddr:["DDR4"], score:720, price:38000, availableNew:true },
+  { id:"i3-12100F", brand:"Intel", socket:"LGA1700", gen:"12", ddr:["DDR4","DDR5"], score:480, price:9000, availableNew:true },
+  { id:"i5-12400F", brand:"Intel", socket:"LGA1700", gen:"12", ddr:["DDR4","DDR5"], score:520, price:14000, availableNew:true },
+  { id:"i5-13400F", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:600, price:19000, availableNew:true },
+  { id:"i5-13600K", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:700, price:28000, availableNew:true },
+  { id:"i7-13700K", brand:"Intel", socket:"LGA1700", gen:"13", ddr:["DDR4","DDR5"], score:780, price:34000, availableNew:true },
+  { id:"i7-14700K", brand:"Intel", socket:"LGA1700", gen:"14", ddr:["DDR4","DDR5"], score:860, price:45000, availableNew:true },
+  { id:"i9-14900K", brand:"Intel", socket:"LGA1700", gen:"14", ddr:["DDR4","DDR5"], score:920, price:60000, availableNew:true },
+  { id:"Ryzen 5 1600", brand:"AMD", socket:"AM4", gen:"1000", ddr:["DDR4"], score:360, price:7000, availableNew:false },
+  { id:"Ryzen 7 1700", brand:"AMD", socket:"AM4", gen:"1000", ddr:["DDR4"], score:420, price:10000, availableNew:false },
+  { id:"Ryzen 5 2600", brand:"AMD", socket:"AM4", gen:"2000", ddr:["DDR4"], score:400, price:8000, availableNew:false },
+  { id:"Ryzen 7 2700X", brand:"AMD", socket:"AM4", gen:"2000", ddr:["DDR4"], score:500, price:13000, availableNew:false },
+  { id:"Ryzen 5 3600", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:460, price:10000, availableNew:false },
+  { id:"Ryzen 5 3600X", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:480, price:12000, availableNew:false },
+  { id:"Ryzen 7 3700X", brand:"AMD", socket:"AM4", gen:"3000", ddr:["DDR4"], score:550, price:16000, availableNew:false },
+  { id:"Ryzen 5 5500", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:500, price:11000, availableNew:true },
+  { id:"Ryzen 5 5600", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:540, price:14000, availableNew:true },
+  { id:"Ryzen 5 5600X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:560, price:16000, availableNew:true },
+  { id:"Ryzen 7 5700X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:620, price:20000, availableNew:true },
+  { id:"Ryzen 7 5700X3D", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:720, price:26000, availableNew:true },
+  { id:"Ryzen 7 5800X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:650, price:22000, availableNew:true },
+  { id:"Ryzen 7 5800X3D", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:800, price:35000, availableNew:true },
+  { id:"Ryzen 9 5900X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:780, price:30000, availableNew:true },
+  { id:"Ryzen 9 5950X", brand:"AMD", socket:"AM4", gen:"5000", ddr:["DDR4"], score:850, price:42000, availableNew:true },
+  { id:"Ryzen 5 7500F", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:620, price:18000, availableNew:true },
+  { id:"Ryzen 5 7600", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:640, price:21000, availableNew:true },
+  { id:"Ryzen 5 7600X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:670, price:23000, availableNew:true },
+  { id:"Ryzen 7 7700", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:720, price:28000, availableNew:true },
+  { id:"Ryzen 7 7700X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:750, price:31000, availableNew:true },
+  { id:"Ryzen 7 7800X3D", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:900, price:45000, availableNew:true },
+  { id:"Ryzen 7 9700X", brand:"AMD", socket:"AM5", gen:"9000", ddr:["DDR5"], score:840, price:40000, availableNew:true },
+  { id:"Ryzen 9 7900X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:860, price:38000, availableNew:true },
+  { id:"Ryzen 9 7950X", brand:"AMD", socket:"AM5", gen:"7000", ddr:["DDR5"], score:940, price:52000, availableNew:true },
+  { id:"Ryzen 9 9950X", brand:"AMD", socket:"AM5", gen:"9000", ddr:["DDR5"], score:1000, price:65000, availableNew:true },
+  { id:"Xeon E3-1230 v3", brand:"Intel", socket:"LGA1150", gen:"Xeon", ddr:["DDR3"], score:350, price:6000, availableNew:false },
+  { id:"Xeon E3-1230 v5", brand:"Intel", socket:"LGA1151", gen:"Xeon", ddr:["DDR4"], score:420, price:9000, availableNew:false },
+  { id:"Xeon E5-2620 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:430, price:7000, availableNew:false },
+  { id:"Xeon E5-2670 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:550, price:10000, availableNew:false },
+  { id:"Xeon E5-2680 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:620, price:14000, availableNew:false },
+  { id:"Xeon E5-2690 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:680, price:18000, availableNew:false },
+  { id:"Xeon E5-1650 v3", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:560, price:12000, availableNew:false },
+  { id:"Xeon E5-2667 v4", brand:"Intel", socket:"LGA2011-3", gen:"Xeon", ddr:["DDR4"], score:600, price:13000, availableNew:false }
 ];
 
 const motherboards = [
@@ -493,52 +624,52 @@ const rams = [
 ];
 
 const gpus = [
-  { name:"GT 1030", price:6000, priceUsed:4000, score:100, vram:2, tdp:30, length:150, year:2017, series:"GT", connector:"без доп. питания" },
-  { name:"GT 730", price:4000, priceUsed:2500, score:50, vram:2, tdp:25, length:145, year:2014, series:"GT", connector:"без доп. питания" },
-  { name:"GTX 970", price:11000, priceUsed:7500, score:330, vram:4, tdp:145, length:240, year:2014, series:"GTX", connector:"8-pin" },
-  { name:"GTX 980", price:14000, priceUsed:9000, score:380, vram:4, tdp:165, length:250, year:2014, series:"GTX", connector:"8-pin" },
-  { name:"GTX 980 Ti", price:18000, priceUsed:12000, score:430, vram:6, tdp:250, length:270, year:2015, series:"GTX", connector:"8-pin + 6-pin" },
-  { name:"GTX 1050 Ti", price:9000, priceUsed:6500, score:180, vram:4, tdp:75, length:200, year:2016, series:"GTX", connector:"6-pin" },
-  { name:"GTX 1060 6GB", price:12000, priceUsed:8500, score:250, vram:6, tdp:120, length:220, year:2016, series:"GTX", connector:"6-pin" },
-  { name:"GTX 1650", price:13000, priceUsed:9500, score:220, vram:4, tdp:75, length:200, year:2019, series:"GTX", connector:"6-pin" },
-  { name:"GTX 1660 Super", price:18000, priceUsed:13000, score:300, vram:6, tdp:125, length:230, year:2019, series:"GTX", connector:"8-pin" },
-  { name:"GTX 1070 Ti", price:20000, priceUsed:15000, score:350, vram:8, tdp:180, length:250, year:2017, series:"GTX", connector:"8-pin" },
-  { name:"GTX 1080 Ti", price:28000, priceUsed:22000, score:450, vram:11, tdp:250, length:270, year:2017, series:"GTX", connector:"8-pin + 6-pin" },
-  { name:"RTX 2060", price:22000, priceUsed:16000, score:380, vram:6, tdp:160, length:240, year:2019, series:"RTX", connector:"8-pin" },
-  { name:"RTX 2070", price:28000, priceUsed:20000, score:430, vram:8, tdp:185, length:250, year:2018, series:"RTX", connector:"8-pin" },
-  { name:"RTX 2080", price:36000, priceUsed:26000, score:500, vram:8, tdp:215, length:270, year:2018, series:"RTX", connector:"8-pin + 8-pin" },
-  { name:"RTX 2080 Ti", price:48000, priceUsed:34000, score:580, vram:11, tdp:250, length:280, year:2018, series:"RTX", connector:"8-pin + 8-pin" },
-  { name:"RTX 3050", price:20000, priceUsed:15000, score:300, vram:8, tdp:130, length:230, year:2022, series:"RTX", connector:"8-pin" },
-  { name:"RTX 3060 12GB", price:28000, priceUsed:21000, score:420, vram:12, tdp:170, length:250, year:2021, series:"RTX", connector:"8-pin" },
-  { name:"RTX 3060 Ti", price:34000, priceUsed:26000, score:480, vram:8, tdp:200, length:260, year:2020, series:"RTX", connector:"8-pin" },
-  { name:"RTX 3070", price:38000, priceUsed:28000, score:520, vram:8, tdp:220, length:270, year:2020, series:"RTX", connector:"8-pin" },
-  { name:"RTX 3080", price:55000, priceUsed:42000, score:620, vram:10, tdp:320, length:290, year:2020, series:"RTX", connector:"8-pin + 8-pin" },
-  { name:"RTX 4060", price:30000, priceUsed:25000, score:500, vram:8, tdp:115, length:240, year:2023, series:"RTX", connector:"8-pin" },
-  { name:"RTX 4060 Ti 8GB", price:40000, priceUsed:32000, score:560, vram:8, tdp:160, length:250, year:2023, series:"RTX", connector:"8-pin" },
-  { name:"RTX 4060 Ti 16GB", price:48000, priceUsed:39000, score:570, vram:16, tdp:165, length:250, year:2023, series:"RTX", connector:"8-pin" },
-  { name:"RTX 4070", price:55000, priceUsed:45000, score:650, vram:12, tdp:200, length:270, year:2023, series:"RTX", connector:"8-pin / 12VHPWR" },
-  { name:"RTX 4070 Super", price:68000, priceUsed:55000, score:700, vram:12, tdp:220, length:280, year:2024, series:"RTX", connector:"12VHPWR (16-pin)" },
-  { name:"RTX 4080", price:110000, priceUsed:90000, score:850, vram:16, tdp:320, length:300, year:2022, series:"RTX", connector:"12VHPWR (16-pin)" },
-  { name:"RTX 4090", price:180000, priceUsed:150000, score:980, vram:24, tdp:450, length:310, year:2022, series:"RTX", connector:"12VHPWR (16-pin)" },
-  { name:"RTX 5060", price:35000, priceUsed:31000, score:550, vram:8, tdp:145, length:250, year:2025, series:"RTX", connector:"8-pin" },
-  { name:"RTX 5070", price:60000, priceUsed:53000, score:700, vram:12, tdp:250, length:280, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)" },
-  { name:"RTX 5080", price:120000, priceUsed:105000, score:880, vram:16, tdp:360, length:310, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)" },
-  { name:"RTX 5090", price:250000, priceUsed:220000, score:1000, vram:32, tdp:575, length:320, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)" },
-  { name:"RX 580 8GB", price:12000, priceUsed:8000, score:250, vram:8, tdp:185, length:240, year:2017, series:"RX", connector:"8-pin" },
-  { name:"RX 5500 XT", price:15000, priceUsed:11000, score:280, vram:8, tdp:130, length:230, year:2019, series:"RX", connector:"8-pin" },
-  { name:"RX 5700 XT", price:24000, priceUsed:17000, score:420, vram:8, tdp:225, length:270, year:2019, series:"RX", connector:"8-pin + 6-pin" },
-  { name:"RX 6600", price:22000, priceUsed:17000, score:420, vram:8, tdp:132, length:240, year:2021, series:"RX", connector:"8-pin" },
-  { name:"RX 6600 XT", price:26000, priceUsed:20000, score:460, vram:8, tdp:160, length:250, year:2021, series:"RX", connector:"8-pin" },
-  { name:"RX 6700 XT", price:32000, priceUsed:25000, score:520, vram:12, tdp:230, length:270, year:2021, series:"RX", connector:"8-pin + 6-pin" },
-  { name:"RX 6800 XT", price:55000, priceUsed:42000, score:640, vram:16, tdp:300, length:290, year:2020, series:"RX", connector:"8-pin + 8-pin" },
-  { name:"RX 6950 XT", price:75000, priceUsed:58000, score:700, vram:16, tdp:335, length:300, year:2022, series:"RX", connector:"8-pin + 8-pin" },
-  { name:"RX 7600", price:28000, priceUsed:24000, score:480, vram:8, tdp:165, length:250, year:2023, series:"RX", connector:"8-pin" },
-  { name:"RX 7700 XT", price:42000, priceUsed:36000, score:600, vram:12, tdp:245, length:280, year:2023, series:"RX", connector:"8-pin + 8-pin" },
-  { name:"RX 7800 XT", price:55000, priceUsed:47000, score:680, vram:16, tdp:263, length:290, year:2023, series:"RX", connector:"8-pin + 8-pin" },
-  { name:"RX 7900 XTX", price:110000, priceUsed:95000, score:900, vram:24, tdp:355, length:310, year:2022, series:"RX", connector:"8-pin + 8-pin" },
-  { name:"RX 9060 XT", price:38000, priceUsed:34000, score:550, vram:12, tdp:160, length:260, year:2025, series:"RX", connector:"8-pin" },
-  { name:"Intel Arc A750", price:28000, priceUsed:23000, score:450, vram:8, tdp:225, length:270, year:2022, series:"INTEL", connector:"8-pin + 6-pin" },
-  { name:"Intel Arc B580", price:38000, priceUsed:34000, score:520, vram:12, tdp:190, length:270, year:2024, series:"INTEL", connector:"8-pin" }
+  { name:"GT 1030", price:6000, priceUsed:4000, score:100, vram:2, tdp:30, length:150, year:2017, series:"GT", connector:"без доп. питания", availableNew:false },
+  { name:"GT 730", price:4000, priceUsed:2500, score:50, vram:2, tdp:25, length:145, year:2014, series:"GT", connector:"без доп. питания", availableNew:false },
+  { name:"GTX 970", price:11000, priceUsed:7500, score:330, vram:4, tdp:145, length:240, year:2014, series:"GTX", connector:"8-pin", availableNew:false },
+  { name:"GTX 980", price:14000, priceUsed:9000, score:380, vram:4, tdp:165, length:250, year:2014, series:"GTX", connector:"8-pin", availableNew:false },
+  { name:"GTX 980 Ti", price:18000, priceUsed:12000, score:430, vram:6, tdp:250, length:270, year:2015, series:"GTX", connector:"8-pin + 6-pin", availableNew:false },
+  { name:"GTX 1050 Ti", price:9000, priceUsed:6500, score:180, vram:4, tdp:75, length:200, year:2016, series:"GTX", connector:"6-pin", availableNew:false },
+  { name:"GTX 1060 6GB", price:12000, priceUsed:8500, score:250, vram:6, tdp:120, length:220, year:2016, series:"GTX", connector:"6-pin", availableNew:false },
+  { name:"GTX 1650", price:13000, priceUsed:9500, score:220, vram:4, tdp:75, length:200, year:2019, series:"GTX", connector:"6-pin", availableNew:false },
+  { name:"GTX 1660 Super", price:18000, priceUsed:13000, score:300, vram:6, tdp:125, length:230, year:2019, series:"GTX", connector:"8-pin", availableNew:false },
+  { name:"GTX 1070 Ti", price:20000, priceUsed:15000, score:350, vram:8, tdp:180, length:250, year:2017, series:"GTX", connector:"8-pin", availableNew:false },
+  { name:"GTX 1080 Ti", price:28000, priceUsed:22000, score:450, vram:11, tdp:250, length:270, year:2017, series:"GTX", connector:"8-pin + 6-pin", availableNew:false },
+  { name:"RTX 2060", price:22000, priceUsed:16000, score:380, vram:6, tdp:160, length:240, year:2019, series:"RTX", connector:"8-pin", availableNew:false },
+  { name:"RTX 2070", price:28000, priceUsed:20000, score:430, vram:8, tdp:185, length:250, year:2018, series:"RTX", connector:"8-pin", availableNew:false },
+  { name:"RTX 2080", price:36000, priceUsed:26000, score:500, vram:8, tdp:215, length:270, year:2018, series:"RTX", connector:"8-pin + 8-pin", availableNew:false },
+  { name:"RTX 2080 Ti", price:48000, priceUsed:34000, score:580, vram:11, tdp:250, length:280, year:2018, series:"RTX", connector:"8-pin + 8-pin", availableNew:false },
+  { name:"RTX 3050", price:20000, priceUsed:15000, score:300, vram:8, tdp:130, length:230, year:2022, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 3060 12GB", price:28000, priceUsed:21000, score:420, vram:12, tdp:170, length:250, year:2021, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 3060 Ti", price:34000, priceUsed:26000, score:480, vram:8, tdp:200, length:260, year:2020, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 3070", price:38000, priceUsed:28000, score:520, vram:8, tdp:220, length:270, year:2020, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 3080", price:55000, priceUsed:42000, score:620, vram:10, tdp:320, length:290, year:2020, series:"RTX", connector:"8-pin + 8-pin", availableNew:true },
+  { name:"RTX 4060", price:30000, priceUsed:25000, score:500, vram:8, tdp:115, length:240, year:2023, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 4060 Ti 8GB", price:40000, priceUsed:32000, score:560, vram:8, tdp:160, length:250, year:2023, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 4060 Ti 16GB", price:48000, priceUsed:39000, score:570, vram:16, tdp:165, length:250, year:2023, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 4070", price:55000, priceUsed:45000, score:650, vram:12, tdp:200, length:270, year:2023, series:"RTX", connector:"8-pin / 12VHPWR", availableNew:true },
+  { name:"RTX 4070 Super", price:68000, priceUsed:55000, score:700, vram:12, tdp:220, length:280, year:2024, series:"RTX", connector:"12VHPWR (16-pin)", availableNew:true },
+  { name:"RTX 4080", price:110000, priceUsed:90000, score:850, vram:16, tdp:320, length:300, year:2022, series:"RTX", connector:"12VHPWR (16-pin)", availableNew:true },
+  { name:"RTX 4090", price:180000, priceUsed:150000, score:980, vram:24, tdp:450, length:310, year:2022, series:"RTX", connector:"12VHPWR (16-pin)", availableNew:true },
+  { name:"RTX 5060", price:35000, priceUsed:31000, score:550, vram:8, tdp:145, length:250, year:2025, series:"RTX", connector:"8-pin", availableNew:true },
+  { name:"RTX 5070", price:60000, priceUsed:53000, score:700, vram:12, tdp:250, length:280, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)", availableNew:true },
+  { name:"RTX 5080", price:120000, priceUsed:105000, score:880, vram:16, tdp:360, length:310, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)", availableNew:true },
+  { name:"RTX 5090", price:250000, priceUsed:220000, score:1000, vram:32, tdp:575, length:320, year:2025, series:"RTX", connector:"12V-2x6 (16-pin)", availableNew:true },
+  { name:"RX 580 8GB", price:12000, priceUsed:8000, score:250, vram:8, tdp:185, length:240, year:2017, series:"RX", connector:"8-pin", availableNew:false },
+  { name:"RX 5500 XT", price:15000, priceUsed:11000, score:280, vram:8, tdp:130, length:230, year:2019, series:"RX", connector:"8-pin", availableNew:false },
+  { name:"RX 5700 XT", price:24000, priceUsed:17000, score:420, vram:8, tdp:225, length:270, year:2019, series:"RX", connector:"8-pin + 6-pin", availableNew:false },
+  { name:"RX 6600", price:22000, priceUsed:17000, score:420, vram:8, tdp:132, length:240, year:2021, series:"RX", connector:"8-pin", availableNew:true },
+  { name:"RX 6600 XT", price:26000, priceUsed:20000, score:460, vram:8, tdp:160, length:250, year:2021, series:"RX", connector:"8-pin", availableNew:true },
+  { name:"RX 6700 XT", price:32000, priceUsed:25000, score:520, vram:12, tdp:230, length:270, year:2021, series:"RX", connector:"8-pin + 6-pin", availableNew:true },
+  { name:"RX 6800 XT", price:55000, priceUsed:42000, score:640, vram:16, tdp:300, length:290, year:2020, series:"RX", connector:"8-pin + 8-pin", availableNew:true },
+  { name:"RX 6950 XT", price:75000, priceUsed:58000, score:700, vram:16, tdp:335, length:300, year:2022, series:"RX", connector:"8-pin + 8-pin", availableNew:true },
+  { name:"RX 7600", price:28000, priceUsed:24000, score:480, vram:8, tdp:165, length:250, year:2023, series:"RX", connector:"8-pin", availableNew:true },
+  { name:"RX 7700 XT", price:42000, priceUsed:36000, score:600, vram:12, tdp:245, length:280, year:2023, series:"RX", connector:"8-pin + 8-pin", availableNew:true },
+  { name:"RX 7800 XT", price:55000, priceUsed:47000, score:680, vram:16, tdp:263, length:290, year:2023, series:"RX", connector:"8-pin + 8-pin", availableNew:true },
+  { name:"RX 7900 XTX", price:110000, priceUsed:95000, score:900, vram:24, tdp:355, length:310, year:2022, series:"RX", connector:"8-pin + 8-pin", availableNew:true },
+  { name:"RX 9060 XT", price:38000, priceUsed:34000, score:550, vram:12, tdp:160, length:260, year:2025, series:"RX", connector:"8-pin", availableNew:true },
+  { name:"Intel Arc A750", price:28000, priceUsed:23000, score:450, vram:8, tdp:225, length:270, year:2022, series:"INTEL", connector:"8-pin + 6-pin", availableNew:true },
+  { name:"Intel Arc B580", price:38000, priceUsed:34000, score:520, vram:12, tdp:190, length:270, year:2024, series:"INTEL", connector:"8-pin", availableNew:true }
 ];
 
 const monitors = [
@@ -623,8 +754,14 @@ const thresholds = {
 function toggleSettings() { document.getElementById("settingsPanel").classList.toggle("open"); }
 
 function setColor(name) {
-  ["blue","violet","green","red","orange","pink","cyan","gold"].forEach(c => document.body.classList.remove("color-" + c));
-  document.body.classList.add("color-" + name);
+  ["blue","violet","green","red","orange","pink","cyan","gold","snow"].forEach(c => document.body.classList.remove("color-" + c));
+  document.body.classList.remove("theme-snow");
+  if (name === "snow") {
+    document.body.classList.add("theme-snow");
+    startSnow();
+  } else {
+    document.body.classList.add("color-" + name);
+  }
   localStorage.setItem("pcColor", name);
 }
 function toggleSound() {
@@ -633,6 +770,7 @@ function toggleSound() {
   localStorage.setItem("pcSound", soundEnabled);
   if (soundEnabled) { initAudio(); startAmbient(); } else { stopAmbient(); }
 }
+
 setColor(localStorage.getItem("pcColor") || "blue");
 if (!soundEnabled) document.getElementById("soundSwitch").classList.remove("on");
 
@@ -825,12 +963,13 @@ function openGpuPick() {
   const c = document.getElementById("wsContent");
   c.innerHTML = `
     <label>Бюджет (₽)</label>
-    <input type="number" id="pickBudget" min="3000" max="300000" step="1000" value="30000">
+    <input type="number" id="pickBudget" min="3000" max="300000" step="1000" value="50000">
     <label>Разрешение</label>
     <select id="pickRes"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">2160p (4K)</option></select>
     <label>Категория игр</label>
     <select id="pickCat"><option value="esports">Киберспорт</option><option value="oldStory">Старые сюжетки</option><option value="midStory" selected>Средние сюжетки</option><option value="newStory">Новые сюжетки</option></select>
-    <label style="display:flex;align-items:center;gap:8px;font-weight:400;"><input type="checkbox" id="pickUsed"> Учитывать б/у цены</label>
+    <label class="check-inline"><input type="checkbox" id="pickOnlyNew" checked> Только новые (не снятые с производства)</label>
+    <label class="check-inline"><input type="checkbox" id="pickUsed"> Учитывать б/у цены</label>
     <button class="primary-btn" onclick="runGpuPick()">Подобрать</button>
     <div id="pickResult"></div>
   `;
@@ -839,23 +978,28 @@ function runGpuPick() {
   const budget = parseInt(document.getElementById("pickBudget").value);
   const resolution = document.getElementById("pickRes").value;
   const category = document.getElementById("pickCat").value;
+  const onlyNew = document.getElementById("pickOnlyNew").checked;
   const useUsed = document.getElementById("pickUsed").checked;
   const threshold = thresholds[category][resolution];
   const res = document.getElementById("pickResult");
-  const priceOf = g => useUsed ? g.priceUsed : g.price;
 
-  const inBudget = gpus.map(g => ({ ...g, effectivePrice: priceOf(g), used: useUsed })).filter(g => g.effectivePrice <= budget);
+  const priceOf = g => useUsed ? g.priceUsed : g.price;
+  let pool = gpus.slice();
+  if (onlyNew) pool = pool.filter(g => g.availableNew);
+  if (useUsed) pool = pool.filter(g => g.priceUsed > 0);
+
+  const inBudget = pool.map(g => ({ ...g, effectivePrice: priceOf(g), used: useUsed })).filter(g => g.effectivePrice <= budget);
   const passing = inBudget.filter(g => g.score >= threshold);
   passing.sort((a,b) => b.score - a.score);
 
   if (passing.length === 0) {
-    const above = gpus.map(g => ({ ...g, effectivePrice: priceOf(g), used: useUsed }))
+    const above = pool.map(g => ({ ...g, effectivePrice: priceOf(g), used: useUsed }))
       .filter(g => g.effectivePrice > budget && g.score >= threshold)
       .sort((a,b) => a.effectivePrice - b.effectivePrice);
     if (above.length === 0) {
       sfx.error();
       res.className = "result-box err";
-      res.innerHTML = "<h3>❌ Ничего не подходит</h3><p>Даже выше бюджета нет карт под эту категорию и разрешение.</p>";
+      res.innerHTML = "<h3>❌ Ничего не подходит</h3><p>Под эти условия и бюджет карт нет.</p>";
     } else {
       const n = above[0];
       res.className = "result-box warn";
@@ -873,6 +1017,7 @@ function runGpuPick() {
       <h4>${medals[i]} ${g.name} ${g.used ? "(б/у)" : ""}</h4>
       <div>Цена: <b>${g.effectivePrice.toLocaleString()} ₽</b> • Очки: <b>${g.score}</b> • VRAM: <b>${g.vram} ГБ</b></div>
       <div>TDP: ${g.tdp} Вт (БП от ${recommendedPSU(g.tdp)} Вт) • Длина: ${g.length} мм</div>
+      ${g.availableNew ? "" : "<div style='color:#f0c040;'>⚠️ снята с производства, только б/у</div>"}
     </div>`;
   });
   res.className = "result-box ok";
@@ -908,6 +1053,7 @@ function compareGpu() {
       <div class="stat-row"><span>TDP</span><b>${g.tdp} Вт</b></div>
       <div class="stat-row"><span>Длина</span><b>${g.length} мм</b></div>
       <div class="stat-row"><span>Год</span><b>${g.year}</b></div>
+      <div class="stat-row"><span>Новая?</span><b>${g.availableNew ? "да" : "нет (б/у)"}</b></div>
     </div>`;
   });
   const fastest = cards.slice().sort((a,b) => b.score - a.score)[0];
@@ -929,6 +1075,7 @@ function openCpuPick() {
     <select id="cpuSocket"><option value="any" selected>Любой</option><option value="LGA1155">LGA1155</option><option value="LGA1150">LGA1150</option><option value="LGA1151">LGA1151</option><option value="LGA1200">LGA1200</option><option value="LGA1700">LGA1700</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA2011-3">LGA2011-3</option></select>
     <label>Тип памяти</label>
     <select id="cpuDdr"><option value="any" selected>Любой</option><option value="DDR3">DDR3</option><option value="DDR4">DDR4</option><option value="DDR5">DDR5</option></select>
+    <label class="check-inline"><input type="checkbox" id="cpuOnlyNew" checked> Только новые</label>
     <button class="primary-btn" onclick="runCpuPick()">Подобрать</button>
     <div id="cpuPickResult"></div>
   `;
@@ -937,11 +1084,13 @@ function runCpuPick() {
   const budget = parseInt(document.getElementById("cpuBudget").value);
   const socket = document.getElementById("cpuSocket").value;
   const ddr = document.getElementById("cpuDdr").value;
+  const onlyNew = document.getElementById("cpuOnlyNew").checked;
   const res = document.getElementById("cpuPickResult");
 
   let list = cpus.filter(c => c.price <= budget);
   if (socket !== "any") list = list.filter(c => c.socket === socket);
   if (ddr !== "any") list = list.filter(c => c.ddr.includes(ddr));
+  if (onlyNew) list = list.filter(c => c.availableNew);
   list.sort((a,b) => b.score - a.score);
 
   if (list.length === 0) {
@@ -1261,11 +1410,9 @@ function openBuildPc() {
     <select id="buildMode">
       <option value="new">Всё новое</option>
       <option value="used">Всё б/у</option>
-      <option value="mixed">На свой выбор</option>
+      <option value="gpu">Мощная видеокарта</option>
+      <option value="cpu">Мощный процессор</option>
     </select>
-    <p style="font-size:12px;color:var(--muted);margin-top:6px;">
-      В режиме «На свой выбор» можно отдельно отметить, какие детали брать б/у.
-    </p>
     <button class="primary-btn" onclick="runBuildPc()">Собрать</button>
     <div id="buildResult"></div>
   `;
@@ -1276,10 +1423,15 @@ function runBuildPc() {
   const res = document.getElementById("buildResult");
 
   const used = mode === "used";
-  const cpuBudget = budget * 0.25;
+  let cpuShare = 0.25, gpuShare = 0.35;
+  if (mode === "gpu") { gpuShare = 0.5; cpuShare = 0.15; }
+  if (mode === "cpu") { cpuShare = 0.4; gpuShare = 0.2; }
+
+  const cpuBudget = budget * cpuShare;
   const cpu = cpus
     .map(c => ({ ...c, effPrice: used ? Math.round(c.price * 0.65) : c.price }))
     .filter(c => c.effPrice <= cpuBudget)
+    .filter(c => mode === "used" ? true : c.availableNew)
     .sort((a,b) => b.score - a.score)[0] || cpus[0];
 
   const mb = motherboards.find(m => m.socket === cpu.socket && cpu.ddr.includes(m.ddr)) || motherboards[0];
@@ -1288,12 +1440,12 @@ function runBuildPc() {
     .filter(r => r.ddr === mb.ddr && r.speed <= mb.maxSpeed && r.capacity * r.modules <= mb.maxGb && r.modules <= mb.slots)
     .sort((a,b) => b.capacity - a.capacity)[0] || rams[0];
 
-  const usedMoney = cpu.effPrice + (used ? 8000 : 12000) + ram.effPrice;
-  const gpuBudget = Math.max(5000, budget - usedMoney - 8000);
+  const gpuBudget = budget * gpuShare;
   const gpu = gpus
     .map(g => ({ ...g, effPrice: used ? g.priceUsed : g.price }))
     .filter(g => g.effPrice <= gpuBudget)
-    .sort((a,b) => b.score - a.score)[0] || gpus[0];
+    .filter(g => mode === "used" ? true : g.availableNew)
+    .sort((a,b) => b.score - a.score)[0] || gpus.find(g => g.availableNew) || gpus[0];
 
   const recPsu = recommendedPSU(gpu.tdp);
   const psu = psus.slice().sort((a,b) => Math.abs(a.watt - recPsu) - Math.abs(b.watt - recPsu))[0];
@@ -1395,7 +1547,7 @@ function openMyths() {
 // ============================================================
 // ================== СТАРТ ====================================
 // ============================================================
-check();
+if (document.body.classList.contains("theme-snow")) startSnow();
 </script>
 
 </body>
