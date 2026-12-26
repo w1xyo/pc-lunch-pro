@@ -1,0 +1,344 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математика 1–6 класс</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0618;
+    --accent: #8b5cf6;
+    --accent-soft: #a78bfa;
+    --accent-deep: #6d28d9;
+    --text: #ffffff;
+    --muted: #c4b5fd;
+    --card-bg: #160f2b;
+    --card-border: #3d2d6b;
+  }
+  body.theme-snow {
+    --bg: #0b0b0b;
+    --accent: #ffffff;
+    --accent-soft: #e5e5e5;
+    --accent-deep: #a3a3a3;
+    --text: #ffffff;
+    --muted: #a3a3a3;
+    --card-bg: #151515;
+    --card-border: #3a3a3a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden;
+    transition: background 0.4s;
+  }
+  .bg-glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 72% 32%, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 55%),
+                radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 50%),
+                var(--bg);
+    transition: background 0.4s;
+  }
+  body.theme-snow .bg-glow { display: none; }
+
+  #snowCanvas { position: fixed; inset: 0; z-index: 3; pointer-events: none; display: none; }
+  body.theme-snow #snowCanvas { display: block; }
+
+  .app {
+    position: relative; z-index: 2;
+    max-width: 1000px; margin: 0 auto;
+    padding: 16px 12px 80px;
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h1 {
+    text-align: center;
+    font-size: clamp(28px, 5.5vw, 46px);
+    font-weight: 900;
+    color: var(--accent-soft);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
+    margin-bottom: 2px;
+  }
+  .sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .search {
+    flex: 1; min-width: 160px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg); color: var(--text);
+    font-size: 16px; outline: none;
+  }
+  .search:focus { border-color: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+  .categories {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .cat-btn {
+    padding: 10px 16px; border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg); color: var(--text);
+    font-weight: 800; font-size: 14px; cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .cat-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .cat-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff; border-color: var(--accent);
+  }
+  body.theme-snow .cat-btn.active { color: #000; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-left: 5px solid var(--accent);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 8px;
+    animation: cardIn 0.3s ease;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card:hover {
+    box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
+    transform: translateY(-3px);
+  }
+  .card-title {
+    font-size: 18px; font-weight: 900; color: var(--accent-soft);
+    line-height: 1.2;
+  }
+  .card-desc { font-size: 14px; color: color-mix(in srgb, var(--text) 85%, var(--muted)); line-height: 1.45; }
+  .formula {
+    margin-top: 4px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent-soft);
+    word-break: break-word;
+  }
+  .example {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 16px; }
+
+  .theme-switch {
+    position: fixed; top: 14px; right: 14px; z-index: 30;
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 1px solid var(--card-border); background: var(--card-bg);
+    color: var(--text); font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .theme-switch:hover { transform: scale(1.1) rotate(10deg); }
+
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snowCanvas"></canvas>
+<div class="bg-glow"></div>
+
+<button class="theme-switch" id="themeBtn" onclick="toggleSnow()" title="Сменить тему">🟣</button>
+
+<div class="app">
+  <h1>📐 Математика 1–6 класс</h1>
+  <div class="sub">Формулы, величины, правила и примеры — всё в одном месте</div>
+
+  <div class="toolbar">
+    <input type="text" class="search" id="search" placeholder="Поиск: формула, тема, величина..." oninput="renderCards()">
+  </div>
+
+  <div class="categories" id="categories"></div>
+
+  <div class="cards" id="cards"></div>
+  <div class="empty" id="emptyMsg" style="display:none;">Ничего не найдено.</div>
+</div>
+
+<script>
+// ========== СНЕГ ==========
+const snowCanvas = document.getElementById("snowCanvas");
+const snowCtx = snowCanvas.getContext("2d");
+let snowflakes = [], snowRaf = null, W = window.innerWidth, H = window.innerHeight;
+
+function resize() { W = window.innerWidth; H = window.innerHeight; snowCanvas.width = W; snowCanvas.height = H; }
+window.addEventListener("resize", resize);
+resize();
+
+function initSnow() {
+  snowflakes = [];
+  for (let i = 0; i < 90; i++) {
+    snowflakes.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 1.5 + Math.random() * 3.5, vy: 0.6 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.8, alpha: 0.4 + Math.random() * 0.6
+    });
+  }
+}
+
+function snowLoop() {
+  if (!document.body.classList.contains("theme-snow")) {
+    snowCtx.clearRect(0, 0, W, H); snowRaf = null; return;
+  }
+  snowCtx.clearRect(0, 0, W, H);
+  snowflakes.forEach(f => {
+    f.y += f.vy; f.x += f.vx;
+    if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+    if (f.x < -10) f.x = W + 10;
+    if (f.x > W + 10) f.x = -10;
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+    snowCtx.fill();
+  });
+  snowRaf = requestAnimationFrame(snowLoop);
+}
+
+function startSnow() {
+  if (!snowRaf) { if (snowflakes.length === 0) initSnow(); snowRaf = requestAnimationFrame(snowLoop); }
+}
+
+function toggleSnow() {
+  document.body.classList.toggle("theme-snow");
+  const isSnow = document.body.classList.contains("theme-snow");
+  document.getElementById("themeBtn").textContent = isSnow ? "❄️" : "🟣";
+  localStorage.setItem("mathSnow", isSnow ? "1" : "0");
+  if (isSnow) startSnow();
+}
+if (localStorage.getItem("mathSnow") === "1") {
+  document.body.classList.add("theme-snow");
+  document.getElementById("themeBtn").textContent = "❄️";
+  startSnow();
+}
+
+// ========== ДАННЫЕ ==========
+const math = [
+  // Арифметика
+  { cat:"Арифметика", title:"Сложение", formula:"a + b = c", desc:"Сумма чисел.", ex:"3 + 5 = 8" },
+  { cat:"Арифметика", title:"Вычитание", formula:"a − b = c", desc:"Разность чисел.", ex:"10 − 4 = 6" },
+  { cat:"Арифметика", title:"Умножение", formula:"a · b = c", desc:"Произведение.", ex:"6 · 7 = 42" },
+  { cat:"Арифметика", title:"Деление", formula:"a : b = c", desc:"Частное (b ≠ 0).", ex:"12 : 3 = 4" },
+  { cat:"Арифметика", title:"Порядок действий", formula:"1) скобки, 2) × :, 3) + −", desc:"Сначала скобки, потом умножение/деление, затем сложение/вычитание.", ex:"2 + 3 · 4 = 14" },
+
+  // Дроби
+  { cat:"Дроби", title:"Дробь", formula:"a / b, где b ≠ 0", desc:"Числитель / знаменатель.", ex:"3/4" },
+  { cat:"Дроби", title:"Сложение дробей с одинаковым знаменателем", formula:"a/c + b/c = (a+b)/c", desc:"Знаменатель не меняется.", ex:"1/5 + 2/5 = 3/5" },
+  { cat:"Дроби", title:"Приведение к общему знаменателю", formula:"a/b + c/d = (ad + cb) / bd", desc:"Умножаем крест-накрест.", ex:"1/2 + 1/3 = 5/6" },
+  { cat:"Дроби", title:"Умножение дробей", formula:"(a/b) · (c/d) = (ac)/(bd)", desc:"Числитель × числитель, знаменатель × знаменатель.", ex:"2/3 · 3/4 = 6/12 = 1/2" },
+  { cat:"Дроби", title:"Деление дробей", formula:"(a/b) : (c/d) = (a/b) · (d/c)", desc:"Переворачиваем вторую дробь.", ex:"(1/2) : (1/4) = 2" },
+  { cat:"Дроби", title:"Смешанное число", formula:"a b/c = (a·c + b)/c", desc:"Перевод в неправильную дробь.", ex:"2 1/3 = 7/3" },
+
+  // Геометрия
+  { cat:"Геометрия", title:"Периметр прямоугольника", formula:"P = 2(a + b)", desc:"Сумма всех сторон.", ex:"a=3, b=4 → P=14" },
+  { cat:"Геометрия", title:"Площадь прямоугольника", formula:"S = a · b", desc:"Длина × ширина.", ex:"3 · 4 = 12" },
+  { cat:"Геометрия", title:"Периметр квадрата", formula:"P = 4a", desc:"Все стороны равны.", ex:"a=5 → P=20" },
+  { cat:"Геометрия", title:"Площадь квадрата", formula:"S = a²", desc:"Сторона в квадрате.", ex:"5² = 25" },
+  { cat:"Геометрия", title:"Площадь треугольника", formula:"S = (a · h) / 2", desc:"Основание × высота / 2.", ex:"a=6, h=4 → S=12" },
+  { cat:"Геометрия", title:"Периметр треугольника", formula:"P = a + b + c", desc:"Сумма трёх сторон.", ex:"3+4+5 = 12" },
+  { cat:"Геометрия", title:"Длина окружности", formula:"C = 2πR", desc:"π ≈ 3,14.", ex:"R=5 → C ≈ 31,4" },
+  { cat:"Геометрия", title:"Площадь круга", formula:"S = πR²", desc:"π ≈ 3,14.", ex:"R=3 → S ≈ 28,26" },
+  { cat:"Геометрия", title:"Объём прямоугольного параллелепипеда", formula:"V = a · b · c", desc:"Длина × ширина × высота.", ex:"2·3·4 = 24" },
+
+  // Величины
+  { cat:"Величины", title:"Длина", formula:"1 км = 1000 м; 1 м = 100 см; 1 см = 10 мм", desc:"Основные единицы длины.", ex:"2 км = 2000 м" },
+  { cat:"Величины", title:"Масса", formula:"1 т = 1000 кг; 1 кг = 1000 г", desc:"Основные единицы массы.", ex:"3 кг = 3000 г" },
+  { cat:"Величины", title:"Время", formula:"1 ч = 60 мин; 1 мин = 60 с; 1 сут = 24 ч", desc:"Основные единицы времени.", ex:"2 ч = 120 мин" },
+  { cat:"Величины", title:"Площадь", formula:"1 м² = 100 дм² = 10 000 см²", desc:"Квадратные единицы.", ex:"2 м² = 20 000 см²" },
+  { cat:"Величины", title:"Объём", formula:"1 м³ = 1000 дм³ = 1 000 000 см³", desc:"Кубические единицы.", ex:"1 л = 1 дм³" },
+
+  // Проценты
+  { cat:"Проценты", title:"Процент от числа", formula:"a% от b = b · a / 100", desc:"Найти часть числа.", ex:"20% от 150 = 30" },
+  { cat:"Проценты", title:"Число по проценту", formula:"b = a · 100 / p", desc:"Если p% — это a.", ex:"10% = 5 → число 50" },
+  { cat:"Проценты", title:"Сколько процентов", formula:"p = a / b · 100%", desc:"Часть от целого в %.", ex:"5 от 20 = 25%" },
+
+  // Уравнения
+  { cat:"Уравнения", title:"Слагаемое", formula:"x + a = b → x = b − a", desc:"Неизвестное слагаемое.", ex:"x + 5 = 12 → x = 7" },
+  { cat:"Уравнения", title:"Уменьшаемое", formula:"x − a = b → x = b + a", desc:"Неизвестное уменьшаемое.", ex:"x − 3 = 10 → x = 13" },
+  { cat:"Уравнения", title:"Множитель", formula:"x · a = b → x = b / a", desc:"Неизвестный множитель.", ex:"x · 4 = 20 → x = 5" },
+  { cat:"Уравнения", title:"Делимое", formula:"x : a = b → x = b · a", desc:"Неизвестное делимое.", ex:"x : 3 = 6 → x = 18" },
+
+  // Задачи
+  { cat:"Задачи", title:"Скорость", formula:"v = S / t", desc:"Расстояние / время.", ex:"S=120, t=2 → v=60" },
+  { cat:"Задачи", title:"Путь", formula:"S = v · t", desc:"Скорость × время.", ex:"v=60, t=2 → S=120" },
+  { cat:"Задачи", title:"Время", formula:"t = S / v", desc:"Расстояние / скорость.", ex:"S=120, v=60 → t=2" },
+  { cat:"Задачи", title:"Цена", formula:"C = цена · количество", desc:"Стоимость покупки.", ex:"50 · 3 = 150" },
+  { cat:"Задачи", title:"Работа", formula:"A = производительность · время", desc:"Объём работы.", ex:"5 · 3 = 15" }
+];
+
+let activeCat = "Все";
+
+function getCategories() {
+  const set = new Set(["Все"]);
+  math.forEach(m => set.add(m.cat));
+  return Array.from(set);
+}
+
+function renderCategories() {
+  const box = document.getElementById("categories");
+  box.innerHTML = "";
+  getCategories().forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "cat-btn" + (cat === activeCat ? " active" : "");
+    btn.textContent = cat;
+    btn.onclick = () => { activeCat = cat; renderCategories(); renderCards(); };
+    box.appendChild(btn);
+  });
+}
+
+function renderCards() {
+  const q = (document.getElementById("search").value || "").toLowerCase().trim();
+  const container = document.getElementById("cards");
+  const emptyMsg = document.getElementById("emptyMsg");
+
+  let list = math.filter(m => activeCat === "Все" || m.cat === activeCat);
+  if (q) {
+    list = list.filter(m =>
+      (m.title||"").toLowerCase().includes(q) ||
+      (m.desc||"").toLowerCase().includes(q) ||
+      (m.formula||"").toLowerCase().includes(q) ||
+      (m.cat||"").toLowerCase().includes(q)
+    );
+  }
+
+  container.innerHTML = "";
+  if (list.length === 0) {
+    emptyMsg.style.display = "block";
+    return;
+  }
+  emptyMsg.style.display = "none";
+
+  list.forEach(m => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-title">${m.title}</div>
+      <div class="card-desc">${m.desc}</div>
+      <div class="formula">${m.formula}</div>
+      <div class="example">Пример: ${m.ex}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+renderCategories();
+renderCards();
+</script>
+</body>
+</html>
