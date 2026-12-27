@@ -1,0 +1,482 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Python с нуля</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.0.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.0.0/dist/skulpt-stdlib.js"></script>
+<style>
+  :root {
+    --bg: #0d0618; --accent: #8b5cf6; --accent-soft: #a78bfa; --accent-deep: #6d28d9;
+    --text: #ffffff; --muted: #c4b5fd; --card-bg: #160f2b; --card-border: #3d2d6b;
+  }
+  body.theme-snow {
+    --bg: #0b0b0b; --accent: #ffffff; --accent-soft: #e5e5e5; --accent-deep: #a3a3a3;
+    --text: #ffffff; --muted: #a3a3a3; --card-bg: #151515; --card-border: #3a3a3a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden;
+    transition: background 0.4s;
+    padding-top: env(safe-area-inset-top);
+  }
+  .bg-glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 72% 32%, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 55%),
+                radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 50%),
+                var(--bg);
+  }
+  body.theme-snow .bg-glow { display: none; }
+  #snowCanvas { position: fixed; inset: 0; z-index: 3; pointer-events: none; display: none; }
+  body.theme-snow #snowCanvas { display: block; }
+
+  .app { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 16px 12px 90px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  h1 {
+    font-size: clamp(24px, 5vw, 40px); font-weight: 900; color: var(--accent-soft);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .theme-switch {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 1px solid var(--card-border); background: var(--card-bg);
+    color: var(--text); font-size: 20px; cursor: pointer;
+    box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 30%, transparent);
+    transition: transform 0.2s;
+  }
+  .theme-switch:hover { transform: scale(1.1) rotate(10deg); }
+
+  .layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+  .lessons {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 12px; height: fit-content;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .lesson-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; padding: 10px 12px; margin-bottom: 6px;
+    border: 1px solid transparent; border-radius: 10px;
+    background: transparent; color: var(--text);
+    font-weight: 700; font-size: 13px; text-align: left; cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .lesson-btn:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); border-color: var(--card-border); }
+  .lesson-btn.active { background: color-mix(in srgb, var(--accent) 25%, transparent); border-color: var(--accent); }
+  .lesson-btn .done { color: #4ade80; }
+
+  .main {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 20px;
+  }
+  .lesson-title { font-size: 22px; font-weight: 900; color: var(--accent-soft); margin-bottom: 8px; }
+  .theory { font-size: 15px; line-height: 1.6; color: #e5e5ff; margin-bottom: 14px; white-space: pre-wrap; }
+  .task {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid var(--accent); border-radius: 12px;
+    padding: 12px 14px; font-size: 14px; margin-bottom: 14px;
+  }
+  .task b { color: var(--accent-soft); }
+
+  textarea.code {
+    width: 100%; min-height: 150px; padding: 14px;
+    border-radius: 12px; border: 1px solid var(--card-border);
+    background: var(--bg); color: #e0e0ff;
+    font-family: Consolas, monospace; font-size: 14px; line-height: 1.5;
+    outline: none; resize: vertical;
+  }
+  textarea.code:focus { border-color: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+  .btn {
+    padding: 12px 20px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff; font-weight: 900; font-size: 15px; cursor: pointer;
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 45%, transparent);
+    transition: transform 0.15s, filter 0.15s;
+  }
+  body.theme-snow .btn { color: #000; }
+  .btn:hover { transform: scale(1.03); filter: brightness(1.1); }
+  .btn.secondary { background: transparent; border: 1px solid var(--card-border); box-shadow: none; }
+
+  .output {
+    margin-top: 14px; padding: 14px; border-radius: 12px;
+    background: #05060f; border: 1px solid var(--card-border);
+    font-family: Consolas, monospace; font-size: 14px;
+    color: #7ee787; min-height: 60px; white-space: pre-wrap;
+  }
+  .output.error { color: #f87171; }
+
+  .sandbox {
+    margin-top: 20px; padding: 16px;
+    background: var(--card-bg); border: 1px dashed var(--card-border);
+    border-radius: 16px;
+  }
+  .sandbox h3 { color: var(--accent-soft); margin-bottom: 10px; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; padding: 12px 22px; border-radius: 14px;
+    font-weight: 900; font-size: 15px; opacity: 0; transition: opacity 0.3s;
+    z-index: 60; pointer-events: none;
+  }
+  body.theme-snow .toast { color: #000; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<canvas id="snowCanvas"></canvas>
+<div class="bg-glow"></div>
+
+<div class="app">
+  <div class="topbar">
+    <h1>🐍 Python с нуля</h1>
+    <button class="theme-switch" id="themeBtn" onclick="toggleSnow()">🟣</button>
+  </div>
+
+  <div class="layout">
+    <div class="lessons" id="lessons"></div>
+    <div class="main" id="main"></div>
+  </div>
+
+  <div class="sandbox">
+    <h3>🧪 Песочница</h3>
+    <textarea class="code" id="sandboxCode">print("Привет из песочницы!")</textarea>
+    <button class="btn" onclick="runSandbox()">▶ Запустить</button>
+    <div class="output" id="sandboxOutput"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== СНЕГ ==========
+const snowCanvas = document.getElementById("snowCanvas");
+const snowCtx = snowCanvas.getContext("2d");
+let snowflakes = [], snowRaf = null, W = window.innerWidth, H = window.innerHeight;
+
+function resize() { W = window.innerWidth; H = window.innerHeight; snowCanvas.width = W; snowCanvas.height = H; }
+window.addEventListener("resize", resize);
+resize();
+
+function initSnow() {
+  snowflakes = [];
+  for (let i = 0; i < 80; i++) {
+    snowflakes.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 1.5 + Math.random() * 3.5, vy: 0.6 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.8, alpha: 0.4 + Math.random() * 0.6
+    });
+  }
+}
+
+function snowLoop() {
+  if (!document.body.classList.contains("theme-snow")) {
+    snowCtx.clearRect(0, 0, W, H); snowRaf = null; return;
+  }
+  snowCtx.clearRect(0, 0, W, H);
+  snowflakes.forEach(f => {
+    f.y += f.vy; f.x += f.vx;
+    if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+    if (f.x < -10) f.x = W + 10;
+    if (f.x > W + 10) f.x = -10;
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+    snowCtx.fill();
+  });
+  snowRaf = requestAnimationFrame(snowLoop);
+}
+
+function startSnow() {
+  if (!snowRaf) { if (snowflakes.length === 0) initSnow(); snowRaf = requestAnimationFrame(snowLoop); }
+}
+
+function toggleSnow() {
+  document.body.classList.toggle("theme-snow");
+  const isSnow = document.body.classList.contains("theme-snow");
+  document.getElementById("themeBtn").textContent = isSnow ? "❄️" : "🟣";
+  localStorage.setItem("learnSnow", isSnow ? "1" : "0");
+  if (isSnow) startSnow();
+}
+if (localStorage.getItem("learnSnow") === "1") {
+  document.body.classList.add("theme-snow");
+  document.getElementById("themeBtn").textContent = "❄️";
+  startSnow();
+}
+
+// ========== SKULPT ==========
+function runPython(code, outputEl, inputEl) {
+  outputEl.textContent = "";
+  outputEl.classList.remove("error");
+
+  function outf(text) { outputEl.textContent += text; }
+  function builtinRead(file) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][file] === undefined)
+      throw "File not found: '" + file + "'";
+    return Sk.builtinFiles["files"][file];
+  }
+
+  Sk.configure({
+    output: outf,
+    read: builtinRead,
+    __future__: Sk.python3,
+    input: function(promptText) {
+      outputEl.textContent += promptText;
+      return new Promise((resolve) => {
+        function handleSubmit(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const val = inputEl.value.trim();
+            inputEl.value = "";
+            inputEl.removeEventListener("keydown", handleSubmit);
+            resolve(val);
+          }
+        }
+        inputEl.addEventListener("keydown", handleSubmit);
+        inputEl.focus();
+      });
+    }
+  });
+
+  const fullCode = "# -*- coding: utf-8 -*-\n" + code;
+
+  Sk.misceval.asyncToPromise(() => {
+    return Sk.importMainWithBody("<stdin>", false, fullCode, true);
+  }).catch((err) => {
+    outputEl.classList.add("error");
+    outputEl.textContent += "\nОшибка: " + err.toString();
+  });
+}
+
+// ========== УРОКИ ==========
+const lessons = [
+  {
+    id: "print",
+    title: "1. Первая программа",
+    theory: "Python — это язык программирования. Первая команда — print(). Она выводит текст на экран.\n\nПример:\nprint(\"Привет, мир!\")\n\nТекст в кавычках называется строкой.",
+    task: "Напиши программу, которая выводит: Привет, Python!",
+    expected: "Привет, Python!",
+    hint: "print(\"Привет, Python!\")"
+  },
+  {
+    id: "vars",
+    title: "2. Переменные",
+    theory: "Переменная — это «коробка» с именем, куда кладёшь значение.\n\nПример:\nname = \"Бро\"\nprint(name)\n\nМожно складывать числа:\na = 5\nb = 3\nprint(a + b)",
+    task: "Создай переменную x = 10 и выведи её на экран.",
+    expected: "10",
+    hint: "x = 10\nprint(x)"
+  },
+  {
+    id: "input",
+    title: "3. Ввод с клавиатуры",
+    theory: "input() спрашивает пользователя и возвращает текст.\n\nПример:\nname = input(\"Как тебя зовут? \")\nprint(\"Привет, \" + name)\n\nВажно: input() возвращает строку. Чтобы получить число, используй int(input()).",
+    task: "Спроси число и выведи его квадрат (число × число).",
+    expected: "25",
+    hint: "n = int(input())\nprint(n * n)",
+    inputTest: "5"
+  },
+  {
+    id: "if",
+    title: "4. Условия if",
+    theory: "if проверяет условие. Если оно истинно — выполняется блок.\n\nПример:\nage = int(input())\nif age >= 18:\n    print(\"Взрослый\")\nelse:\n    print(\"Ребёнок\")\n\nВажно: отступы (4 пробела) — часть синтаксиса.",
+    task: "Спроси число. Если оно больше 10 — выведи «Больше», иначе — «Меньше или равно».",
+    expected: "Больше",
+    hint: "n = int(input())\nif n > 10:\n    print(\"Больше\")\nelse:\n    print(\"Меньше или равно\")",
+    inputTest: "15"
+  },
+  {
+    id: "for",
+    title: "5. Циклы for",
+    theory: "for повторяет код несколько раз.\n\nПример:\nfor i in range(5):\n    print(i)\n\nВыведет 0, 1, 2, 3, 4.",
+    task: "Выведи числа от 1 до 5 (каждое с новой строки).",
+    expected: "1\n2\n3\n4\n5",
+    hint: "for i in range(1, 6):\n    print(i)"
+  },
+  {
+    id: "while",
+    title: "6. Циклы while",
+    theory: "while повторяет код, пока условие истинно.\n\nПример:\ni = 0\nwhile i < 3:\n    print(i)\n    i += 1\n\nНе забудь менять переменную, иначе цикл бесконечный!",
+    task: "Выведи числа от 1 до 3 с помощью while.",
+    expected: "1\n2\n3",
+    hint: "i = 1\nwhile i <= 3:\n    print(i)\n    i += 1"
+  },
+  {
+    id: "lists",
+    title: "7. Списки",
+    theory: "Список — это набор значений.\n\nПример:\ngpus = [\"RTX 4060\", \"RX 7600\", \"Arc B580\"]\nfor g in gpus:\n    print(g)\n\nМожно брать по индексу: gpus[0].",
+    task: "Создай список [\"a\", \"b\", \"c\"] и выведи каждый элемент.",
+    expected: "a\nb\nc",
+    hint: "lst = [\"a\", \"b\", \"c\"]\nfor x in lst:\n    print(x)"
+  },
+  {
+    id: "slices",
+    title: "8. Срезы и методы списков",
+    theory: "Срез — это часть списка.\n\nПример:\nnums = [10, 20, 30, 40, 50]\nprint(nums[1:4])  # [20, 30, 40]\nnums.append(60)    # добавить в конец\nprint(len(nums))   # длина\n\nПолезные методы: append, remove, sort, reverse.",
+    task: "Создай список [3, 1, 2], отсортируй его и выведи.",
+    expected: "[1, 2, 3]",
+    hint: "nums = [3, 1, 2]\nnums.sort()\nprint(nums)"
+  },
+  {
+    id: "dicts",
+    title: "9. Словари",
+    theory: "Словарь — это пары «ключ → значение».\n\nПример:\ngpu = {\"name\": \"RTX 4060\", \"price\": 30000}\nprint(gpu[\"name\"])\ngpu[\"vram\"] = 8\n\nКлючи обычно строки, значения — что угодно.",
+    task: "Создай словарь {\"a\": 1, \"b\": 2} и выведи значение по ключу \"b\".",
+    expected: "2",
+    hint: "d = {\"a\": 1, \"b\": 2}\nprint(d[\"b\"])"
+  },
+  {
+    id: "tuples",
+    title: "10. Кортежи и множества",
+    theory: "Кортеж (tuple) — список, который нельзя менять.\n\nПример:\npoint = (10, 20)\nprint(point[0])\n\nМножество (set) — уникальные элементы:\ns = {1, 2, 2, 3}\nprint(s)  # {1, 2, 3}",
+    task: "Создай множество {1, 2, 2, 3} и выведи его длину (len).",
+    expected: "3",
+    hint: "s = {1, 2, 2, 3}\nprint(len(s))"
+  },
+  {
+    id: "func",
+    title: "11. Функции",
+    theory: "Функция — это блок кода с именем.\n\nПример:\ndef greet(name):\n    return \"Привет, \" + name\n\nprint(greet(\"Бро\"))",
+    task: "Создай функцию square(n), которая возвращает n * n. Выведи square(7).",
+    expected: "49",
+    hint: "def square(n):\n    return n * n\nprint(square(7))"
+  },
+  {
+    id: "func_default",
+    title: "12. Параметры по умолчанию",
+    theory: "У функции могут быть значения по умолчанию.\n\nПример:\ndef power(x, p=2):\n    return x ** p\n\nprint(power(5))    # 25\nprint(power(5, 3)) # 125",
+    task: "Создай функцию greet(name=\"Мир\"), которая возвращает \"Привет, \" + name. Выведи greet().",
+    expected: "Привет, Мир",
+    hint: "def greet(name=\"Мир\"):\n    return \"Привет, \" + name\nprint(greet())"
+  },
+  {
+    id: "strings",
+    title: "13. Строки и методы",
+    theory: "Строка — это текст. У неё есть методы.\n\nПример:\ns = \"Python\"\nprint(s.upper())   # PYTHON\nprint(s.lower())   # python\nprint(len(s))      # 6\nprint(s[0])        # P",
+    task: "Выведи слово \"python\" в верхнем регистре.",
+    expected: "PYTHON",
+    hint: "print(\"python\".upper())"
+  },
+  {
+    id: "try",
+    title: "14. Ошибки try/except",
+    theory: "try/except ловит ошибки, чтобы программа не падала.\n\nПример:\ntry:\n    n = int(input())\n    print(10 / n)\nexcept ZeroDivisionError:\n    print(\"На ноль нельзя\")",
+    task: "Попроси число и выведи 10 / n. Если n = 0 — выведи «Ошибка».",
+    expected: "Ошибка",
+    hint: "try:\n    n = int(input())\n    print(10 / n)\nexcept:\n    print(\"Ошибка\")",
+    inputTest: "0"
+  },
+  {
+    id: "project",
+    title: "15. Мини-проект: угадай число",
+    theory: "Соберём мини-игру.\n\nimport random\nsecret = random.randint(1, 10)\n\nwhile True:\n    guess = int(input())\n    if guess == secret:\n        print(\"Угадал!\")\n        break\n\nПопробуй сам: загадай число и дай пользователю угадать.",
+    task: "Загадай число 7 (просто secret = 7). Спрашивай число, пока не угадают. При угадывании выведи «Угадал!».",
+    expected: "Угадал!",
+    hint: "secret = 7\nwhile True:\n    g = int(input())\n    if g == secret:\n        print(\"Угадал!\")\n        break",
+    inputTest: "7"
+  }
+];
+
+// ========== ПРОГРЕСС ==========
+function getDone() { return JSON.parse(localStorage.getItem("learnDone") || "[]"); }
+function setDone(arr) { localStorage.setItem("learnDone", JSON.stringify(arr)); }
+
+// ========== РЕНДЕР ==========
+let activeId = "print";
+
+function renderLessons() {
+  const done = getDone();
+  const box = document.getElementById("lessons");
+  box.innerHTML = "";
+  lessons.forEach(l => {
+    const btn = document.createElement("button");
+    btn.className = "lesson-btn" + (l.id === activeId ? " active" : "");
+    btn.innerHTML = `<span>${l.title}</span><span class="done">${done.includes(l.id) ? "✅" : ""}</span>`;
+    btn.onclick = () => { activeId = l.id; renderLessons(); renderLesson(); };
+    box.appendChild(btn);
+  });
+}
+
+function renderLesson() {
+  const l = lessons.find(x => x.id === activeId);
+  const main = document.getElementById("main");
+
+  main.innerHTML = `
+    <div class="lesson-title">${l.title}</div>
+    <div class="theory">${l.theory}</div>
+    <div class="task"><b>Задание:</b> ${l.task}</div>
+    <textarea class="code" id="codeArea"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn" onclick="runLesson()">▶ Проверить</button>
+      <button class="btn secondary" onclick="showHint()">💡 Подсказка</button>
+    </div>
+    <div class="output" id="outputArea"></div>
+    <div id="inputWrap" style="margin-top:10px;display:none;">
+      <input type="text" id="inputField" placeholder="Введи ответ и нажми Enter..." style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--card-border);background:var(--bg);color:var(--text);font-size:15px;outline:none;">
+    </div>
+  `;
+}
+
+function showHint() {
+  const l = lessons.find(x => x.id === activeId);
+  toast("Подсказка: " + l.hint.replace(/\n/g, " | "));
+}
+
+function runLesson() {
+  const l = lessons.find(x => x.id === activeId);
+  const code = document.getElementById("codeArea").value;
+  const out = document.getElementById("outputArea");
+
+  if (!code.trim()) { toast("Напиши код!"); return; }
+
+  const inputWrap = document.getElementById("inputWrap");
+  const inputField = document.getElementById("inputField");
+  if (l.inputTest) {
+    inputWrap.style.display = "block";
+    inputField.value = "";
+  }
+
+  runPython(code, out, inputField);
+
+  setTimeout(() => {
+    const got = out.textContent.trim();
+    const expected = l.expected.trim();
+    if (got === expected) {
+      const done = getDone();
+      if (!done.includes(l.id)) { done.push(l.id); setDone(done); }
+      toast("✅ Верно! Урок пройден.");
+      renderLessons();
+    } else if (got.length > 0) {
+      toast("❌ Не совпадает. Ожидалось: " + expected.replace(/\n/g, " / "));
+    }
+  }, 800);
+}
+
+function runSandbox() {
+  const code = document.getElementById("sandboxCode").value;
+  const out = document.getElementById("sandboxOutput");
+  const dummyInput = { value: "", focus: ()=>{}, addEventListener: ()=>{}, removeEventListener: ()=>{} };
+  runPython(code, out, dummyInput);
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ========== СТАРТ ==========
+renderLessons();
+renderLesson();
+</script>
+</body>
+</html>
